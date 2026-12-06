@@ -17,7 +17,7 @@ export async function getStaticPaths() {
 const { project, next } = Astro.props;
 const { Content } = await render(project);
 const d = project.data;
-const fmt = (date: Date) => date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+const fmt = (date: Date) => String(date.getFullYear());
 ---
 
 <Base title={d.title} description={d.summary}>
@@ -34,10 +34,10 @@ const fmt = (date: Date) => date.toLocaleDateString('en-GB', { month: 'long', ye
             {d.tools.length > 0 && <div><dt>Tools</dt><dd>{d.tools.join(', ')}</dd></div>}
             {d.outcome && <div class="wide"><dt>Outcome</dt><dd>{d.outcome}</dd></div>}
           </dl>
-          {d.link && <a class="btn" href={d.link} target="_blank" rel="noopener">View the project</a>}
+          {d.link && <a class="btn" href={d.link} target="_blank" rel="noopener">{d.linkLabel ?? 'View the project'}</a>}
         </div>
         <div class="head-cover">
-          <CoverArt seed={d.title} src={d.cover} alt={d.cover ? `${d.title} cover` : ''} />
+          <CoverArt seed={d.title} src={d.cover} position={d.coverPosition} alt={d.cover ? `${d.title} cover` : ''} />
         </div>
       </div>
     </header>

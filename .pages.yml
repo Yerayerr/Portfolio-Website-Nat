@@ -32,7 +32,7 @@ content:
         type: select
         required: true
         options:
-          values: [Data analysis, Automation, Research, Dashboard, Systems analysis, UI/UX]
+          values: [Data analysis, Automation, Research, Dashboard, Systems analysis, Business plan, UI/UX]
       - { name: role, label: My role, type: string }
       - { name: tools, label: Tools, type: string, list: true }
       - name: outcome
@@ -43,7 +43,12 @@ content:
         label: Cover image
         type: image
         description: Optional. Without one, the site draws a chart cover for you.
+      - name: coverPosition
+        label: Cover focus point
+        type: string
+        description: "Optional. Which part of a wide image to keep in the arch, e.g. '78% center' to favour the right side."
       - { name: link, label: External link, type: string, description: "Optional: dashboard, repo, or slides." }
+      - { name: linkLabel, label: Link button text, type: string, description: "Optional. Defaults to 'View the project'." }
       - name: featured
         label: Feature on the homepage
         type: boolean

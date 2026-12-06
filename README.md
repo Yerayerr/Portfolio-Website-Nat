@@ -17,9 +17,11 @@ Project fields:
 | `title` | yes | |
 | `summary` | yes | One or two sentences for the list. |
 | `date` | yes | `YYYY-MM-DD`. Newest shows first. |
-| `category` | yes | One of: Data analysis, Automation, Research, Dashboard, Systems analysis, UI/UX. |
+| `category` | yes | One of: Data analysis, Automation, Research, Dashboard, Systems analysis, Business plan, UI/UX. |
 | `role`, `tools`, `outcome`, `link` | no | |
 | `cover` | no | e.g. `/uploads/cover.png`. Without one, a chart cover is drawn from the title. |
+| `coverPosition` | no | Which part of a wide cover to keep in the arch, e.g. `78% center`. |
+| `linkLabel` | no | Text for the link button. Defaults to "View the project". |
 | `featured` | no | The newest featured project gets the large spot on the homepage. |
 | `draft` | no | `true` hides it from the site. |
 

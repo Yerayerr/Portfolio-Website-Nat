@@ -8,21 +8,21 @@ const projects = (await getCollection('projects', ({ data }) => !data.draft)).so
 );
 const featured = projects.find((p) => p.data.featured) ?? projects[0];
 const shown = projects.slice(0, 6);
-const fmt = (d: Date) => d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+const fmt = (d: Date) => String(d.getFullYear());
 ---
 
 <section id="work" class="section" aria-labelledby="work-title">
   <div class="container">
     <div class="section-head">
       <h2 id="work-title">Selected work</h2>
-      <p>Analysis, automation, and research I can show. Each one starts with a question someone actually asked.</p>
+      <p>Analysis, systems, and research work. Each one starts with a question someone actually asked.</p>
     </div>
 
     {
       featured && (
         <article class="feature">
           <a class="feature-cover" href={`/work/${featured.id}/`} tabindex="-1" aria-hidden="true">
-            <CoverArt seed={featured.data.title} src={featured.data.cover} alt="" />
+            <CoverArt seed={featured.data.title} src={featured.data.cover} position={featured.data.coverPosition} alt="" />
           </a>
           <div class="feature-body">
             <p class="feature-meta">

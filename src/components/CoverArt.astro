@@ -8,9 +8,10 @@ interface Props {
   seed: string;
   src?: string;
   alt?: string;
+  position?: string;
   shape?: 'arch' | 'plain';
 }
-const { seed, src, alt = '', shape = 'arch' } = Astro.props;
+const { seed, src, alt = '', position = 'center', shape = 'arch' } = Astro.props;
 
 let h = 2166136261;
 for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
@@ -34,7 +35,7 @@ const linePts = bars.map((b, i) => `${(i * bw + bw / 2).toFixed(1)},${(VH - b * 
 <div class:list={['cover', `cover--${shape}`]}>
   {
     src ? (
-      <img src={src} alt={alt} loading="lazy" />
+      <img src={src} alt={alt} loading="lazy" style={`object-position:${position}`} />
     ) : (
       <svg viewBox={`0 0 200 ${VH}`} preserveAspectRatio="xMidYMax slice" role="img" aria-label={alt || 'Abstract chart illustration'}>
         <circle cx="142" cy="72" r="24" class="sun" />
