@@ -1,9 +1,9 @@
 ---
 const base = Astro.url.pathname === '/' ? '' : '/';
 const links = [
+  { href: `${base}#about`, label: 'About' },
   { href: `${base}#work`, label: 'Work' },
   { href: `${base}#experience`, label: 'Experience' },
-  { href: `${base}#about`, label: 'About' },
   { href: `${base}#contact`, label: 'Contact' },
 ];
 ---

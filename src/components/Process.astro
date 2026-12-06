@@ -1,0 +1,74 @@
+---
+// The analysis process, shown as a sequence. Edit the steps here.
+const stages = [
+  { name: 'Ask', text: 'Pin down the decision the numbers need to support.' },
+  { name: 'Gather and clean', text: 'Find the sources, then make them agree with each other.' },
+  { name: 'Analyze', text: 'Compare, project, and check the result against what actually happened.' },
+  { name: 'Show', text: 'One chart, one question. Designed for the person reading it.' },
+  { name: 'Recommend', text: 'Say what to do next, and how confident we are.' },
+];
+---
+
+<section id="process" class="stages" aria-labelledby="process-title">
+  <svg class="star" viewBox="0 0 32 32" aria-hidden="true">
+    <path d="M16 0 C17 11 21 15 32 16 C21 17 17 21 16 32 C15 21 11 17 0 16 C11 15 15 11 16 0 Z" />
+  </svg>
+  <h2 id="process-title">How I work</h2>
+  <ol>
+    {
+      stages.map((s) => (
+        <li>
+          <strong>{s.name}</strong>
+          <span>{s.text}</span>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  /* Stages, after the arch-and-star reference */
+  .stages {
+    position: relative;
+    margin: 0 var(--frame) calc(var(--frame) * 2);
+    padding: clamp(4.5rem, 9vw, 7rem) var(--gutter) clamp(3.5rem, 7vw, 5rem);
+    background: var(--surface-2);
+    border-radius: 50vw 50vw var(--radius-lg) var(--radius-lg) / clamp(10rem, 22vw, 20rem) clamp(10rem, 22vw, 20rem) var(--radius-lg) var(--radius-lg);
+    text-align: center;
+  }
+  .star {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: 0 auto 1rem;
+    fill: var(--moss);
+  }
+  .stages h2 {
+    font-size: var(--step-4);
+  }
+  .stages ol {
+    list-style: none;
+    padding: 0;
+    margin: 2.5rem auto 0;
+    max-width: 30rem;
+    display: grid;
+    gap: 1.1rem;
+    counter-reset: stage;
+  }
+  .stages li {
+    display: grid;
+    gap: 0.15rem;
+    counter-increment: stage;
+  }
+  .stages strong {
+    font-family: var(--serif);
+    font-weight: 450;
+    font-size: var(--step-2);
+  }
+  .stages strong::before {
+    content: counter(stage) '. ';
+    color: var(--moss);
+  }
+  .stages span {
+    color: var(--text-soft);
+  }
+</style>
