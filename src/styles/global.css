@@ -2,25 +2,27 @@
 @import '@fontsource-variable/newsreader/opsz-italic.css';
 @import '@fontsource-variable/schibsted-grotesk';
 
-/* Palette: Café Noir, Kombu, Moss, Tan, Bone */
+/* Palette: light sage and olive on cream.
+   Names are roles: --kombu is the olive accent, --tan the sage panel, --bone the cream. */
 :root {
-  --noir: #4c3d19;
-  --kombu: #354024;
-  --kombu-deep: #283119;
-  --moss: #889063;
-  --tan: #cfbb99;
-  --bone: #e5d7c4;
-  --paper: #efe7da;
+  --noir: #3d4720;
+  --kombu: #5c6939;
+  --kombu-deep: #47522b;
+  --moss: #97a172;
+  --sage-mid: #abba7e;
+  --tan: #dbd9af;
+  --bone: #fbf4e8;
+  --paper: #faf2e6;
 
   --bg: var(--paper);
-  --surface: #f6f0e6;
-  --surface-2: var(--bone);
-  --text: #2a3220;
-  --text-soft: #545a40;
-  --line: color-mix(in srgb, var(--kombu) 18%, transparent);
+  --surface: #fffaf2;
+  --surface-2: var(--tan);
+  --text: #2e3518;
+  --text-soft: #565d35;
+  --line: color-mix(in srgb, var(--kombu) 20%, transparent);
   --accent: var(--kombu);
   --on-accent: var(--bone);
-  --focus: #6b4f12;
+  --focus: var(--noir);
 
   --serif: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
   --sans: 'Schibsted Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
@@ -44,11 +46,11 @@
 }
 
 :root[data-theme='dusk'] {
-  --bg: #1d2414;
-  --surface: #252e1a;
-  --surface-2: #2d3721;
-  --text: #ebe1d1;
-  --text-soft: #bdb59d;
+  --bg: #1d2213;
+  --surface: #262c19;
+  --surface-2: #30381f;
+  --text: #f0ead8;
+  --text-soft: #c4c4a0;
   --line: color-mix(in srgb, var(--bone) 16%, transparent);
   --accent: var(--tan);
   --on-accent: var(--kombu-deep);

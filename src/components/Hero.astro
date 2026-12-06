@@ -91,9 +91,9 @@ const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <linearGradient id="hill" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0" stop-color="#889063" stop-opacity="0.55"></stop>
-            <stop offset="0.6" stop-color="#4a5733" stop-opacity="0.9"></stop>
-            <stop offset="1" stop-color="#283119"></stop>
+            <stop class="hill-1" offset="0"></stop>
+            <stop class="hill-2" offset="0.6"></stop>
+            <stop class="hill-3" offset="1"></stop>
           </linearGradient>
         </defs>
         {[0.25, 0.5, 0.75, 1].map((g) => <line class="grid" x1="0" x2={W} y1={yOf(g)} y2={yOf(g)} />)}
@@ -188,24 +188,47 @@ const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
 
 <style>
   .hero {
+    --h-bg: var(--tan);
+    --h-ink: var(--noir);
+    --h-accent: var(--kombu);
+    --h-name-2: #66743c;
+    --h-ray: rgb(255 250 240 / 0.6);
+    --h-hill-1: rgb(171 186 126 / 0.55);
+    --h-hill-2: rgb(151 161 114 / 0.9);
+    --h-hill-3: #66723f;
+    --h-on-accent: var(--bone);
+    --h-on-hill: rgb(251 244 232 / 0.85);
+    --h-pin: var(--tan);
     position: relative;
     margin: var(--frame);
     border-radius: var(--radius-lg);
-    background: var(--kombu);
-    color: var(--bone);
+    background: var(--h-bg);
+    color: var(--h-ink);
     overflow: hidden;
     isolation: isolate;
     padding-top: clamp(6.5rem, 11vw, 8.5rem);
   }
   :global([data-theme='dusk']) .hero {
-    background: var(--kombu-deep);
+    --h-bg: #2c3419;
+    --h-ink: #f0ead8;
+    --h-accent: var(--tan);
+    --h-name-2: var(--tan);
+    --h-ray: rgb(219 217 175 / 0.1);
+    --h-hill-1: rgb(151 161 114 / 0.45);
+    --h-hill-2: rgb(92 105 57 / 0.9);
+    --h-hill-3: #232a14;
+    --h-pin: #2c3419;
+    --h-on-accent: #2c3419;
     box-shadow: inset 0 0 0 1px var(--line);
   }
+  .hill-1 { stop-color: var(--h-hill-1); }
+  .hill-2 { stop-color: var(--h-hill-2); }
+  .hill-3 { stop-color: var(--h-hill-3); }
   .rays {
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: repeating-conic-gradient(from 180deg at 50% -8%, rgb(207 187 153 / 0.09) 0deg 0.6deg, transparent 0.6deg 5deg);
+    background: repeating-conic-gradient(from 180deg at 50% -8%, var(--h-ray) 0deg 0.6deg, transparent 0.6deg 5deg);
     mask-image: radial-gradient(ellipse 70% 75% at 50% 0%, #000 10%, transparent 75%);
     -webkit-mask-image: radial-gradient(ellipse 70% 75% at 50% 0%, #000 10%, transparent 75%);
   }
@@ -220,15 +243,14 @@ const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
     justify-self: start;
     padding: 0.4rem 0.9rem;
     border-radius: 999px;
-    border: 1px solid rgb(229 215 196 / 0.3);
+    border: 1px solid color-mix(in srgb, var(--h-ink) 28%, transparent);
     font-size: 0.88rem;
-    color: rgb(229 215 196 / 0.9);
   }
   .dot {
     width: 0.5rem;
     height: 0.5rem;
     border-radius: 50%;
-    background: var(--tan);
+    background: var(--h-accent);
   }
   h1 {
     font-size: var(--step-5);
@@ -242,7 +264,7 @@ const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
   }
   h1 span:last-child {
     padding-left: clamp(1.5rem, 9vw, 8rem);
-    color: var(--tan);
+    color: var(--h-name-2);
   }
   .lede {
     display: grid;
@@ -266,7 +288,7 @@ const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
   }
   .role {
     font-size: 0.95rem;
-    color: rgb(229 215 196 / 0.75);
+    color: color-mix(in srgb, var(--h-ink) 80%, transparent);
   }
   .headline {
     font-family: var(--serif);
@@ -281,8 +303,8 @@ const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
     margin-top: 0.5rem;
   }
   .btn--light {
-    background: var(--bone);
-    color: var(--kombu-deep);
+    background: var(--h-accent);
+    color: var(--h-on-accent);
   }
 
   /* Chart */
@@ -299,18 +321,18 @@ const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
     overflow: visible;
   }
   .grid {
-    stroke: rgb(229 215 196 / 0.12);
+    stroke: color-mix(in srgb, var(--h-ink) 16%, transparent);
     stroke-width: 1;
     vector-effect: non-scaling-stroke;
     stroke-dasharray: 2 6;
   }
   .grid--v {
     stroke-dasharray: none;
-    stroke: rgb(229 215 196 / 0.07);
+    stroke: color-mix(in srgb, var(--h-ink) 8%, transparent);
   }
   .line {
     fill: none;
-    stroke: var(--tan);
+    stroke: var(--h-accent);
     stroke-width: 2.5;
     vector-effect: non-scaling-stroke;
     clip-path: inset(0 100% 0 0);
@@ -318,7 +340,7 @@ const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
   }
   .forecast {
     fill: none;
-    stroke: var(--tan);
+    stroke: var(--h-accent);
     stroke-width: 2;
     stroke-dasharray: 6 7;
     vector-effect: non-scaling-stroke;
@@ -326,7 +348,7 @@ const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
     animation: fade 0.8s ease 2.2s forwards;
   }
   .band {
-    fill: rgb(207 187 153 / 0.1);
+    fill: color-mix(in srgb, var(--h-accent) 12%, transparent);
     opacity: 0;
     animation: fade 0.8s ease 2.3s forwards;
   }
@@ -345,8 +367,12 @@ const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
   .next {
     position: absolute;
     font-size: 0.75rem;
-    color: rgb(229 215 196 / 0.55);
+    color: color-mix(in srgb, var(--h-ink) 70%, transparent);
     pointer-events: none;
+  }
+  .axis--bottom,
+  .year {
+    color: var(--h-on-hill);
   }
   .axis {
     left: var(--gutter);
@@ -367,15 +393,15 @@ const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
     top: 0;
     bottom: 2.6rem;
     width: 0;
-    border-left: 1px dashed rgb(207 187 153 / 0.35);
+    border-left: 1px dashed color-mix(in srgb, var(--h-accent) 45%, transparent);
     padding-left: 0.4rem;
     font-size: 0.75rem;
-    color: rgb(229 215 196 / 0.55);
+    color: color-mix(in srgb, var(--h-ink) 70%, transparent);
     pointer-events: none;
   }
   .next {
     transform: translate(calc(-100% - 1.25rem), 90%);
-    color: var(--tan);
+    color: var(--h-accent);
     opacity: 0;
     animation: fade 0.8s ease 2.4s forwards;
   }
@@ -407,14 +433,14 @@ const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
     width: 0.8rem;
     height: 0.8rem;
     border-radius: 50%;
-    background: var(--kombu);
-    border: 2.5px solid var(--tan);
+    background: var(--h-pin);
+    border: 2.5px solid var(--h-accent);
     transition: transform 0.2s ease, background-color 0.2s ease;
   }
   .pin:hover::before,
   .pin[aria-pressed='true']::before {
     transform: scale(1.35);
-    background: var(--bone);
+    background: var(--h-accent);
   }
   .readout {
     position: absolute;
@@ -422,9 +448,9 @@ const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
     width: min(19rem, 70vw);
     padding: 0.85rem 1rem;
     border-radius: 14px;
-    background: rgb(239 231 218 / 0.96);
-    color: var(--kombu-deep);
-    box-shadow: 0 18px 40px -18px rgb(20 26 12 / 0.6);
+    background: rgb(255 250 242 / 0.97);
+    color: var(--noir);
+    box-shadow: 0 18px 40px -18px rgb(40 48 20 / 0.45);
     pointer-events: none;
     transition: left 0.35s ease, top 0.35s ease;
     opacity: 0;
@@ -448,13 +474,13 @@ const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
     font-size: 0.82rem;
     line-height: 1.45;
     margin-top: 0.35rem;
-    color: #3f4630;
+    color: #4d5530;
   }
   figcaption {
     padding-block: 1rem 1.5rem;
     font-size: 0.8rem;
-    color: rgb(229 215 196 / 0.6);
-    background: #283119;
+    color: var(--h-on-hill);
+    background: var(--h-hill-3);
     max-width: none;
   }
   @media (max-width: 720px) {
