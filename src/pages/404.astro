@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found">
+  <section class="section nf">
+    <div class="container">
+      <h1>This page isn't in the dataset.</h1>
+      <p>The link may be old, or the page was moved. Head back to the start to find what you were looking for.</p>
+      <a class="btn" href="/">Go to the homepage</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    padding-top: clamp(9rem, 16vw, 12rem);
+    min-height: 70vh;
+  }
+  .nf .container {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+  h1 {
+    font-size: var(--step-4);
+    max-width: 18ch;
+  }
+  p {
+    max-width: 34rem;
+    color: var(--text-soft);
+  }
+</style>

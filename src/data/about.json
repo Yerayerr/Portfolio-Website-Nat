@@ -1,0 +1,37 @@
+{
+  "lenses": [
+    {
+      "id": "designer",
+      "label": "Designer brain",
+      "question": "Who is stuck, and where?",
+      "body": "I start by watching how people actually use something. A report nobody opens is a design problem before it is a data problem."
+    },
+    {
+      "id": "analyst",
+      "label": "Analyst brain",
+      "question": "What does the data say, and how sure are we?",
+      "body": "Then I check the numbers against reality: past projections against actuals, assumptions written down, and every chart able to answer one question."
+    }
+  ],
+  "facts": [
+    "I studied biology in high school before trading cells for spreadsheets.",
+    "My first real dataset was a CRM full of prospective university students. I cleaned it by hand.",
+    "I designed the stage for my university's 2024 Easter celebration.",
+    "I've hosted the closing ceremony of a national English Olympics as MC.",
+    "I co-wrote a study on why AI companion apps appeal to lonely fans.",
+    "I've worked with teams in Singapore, Pakistan, and Australia without leaving Jakarta.",
+    "I graduated magna cum laude on a full scholarship, and went straight into a master's."
+  ],
+  "song": {
+    "title": "Tanpa Pamrih",
+    "artist": "Feby Putri",
+    "note": "Currently on repeat",
+    "link": "https://open.spotify.com/search/Tanpa%20Pamrih%20Feby%20Putri",
+    "cover": ""
+  },
+  "now": [
+    { "label": "Working on", "value": "Leasing analysis at Summarecon" },
+    { "label": "Studying", "value": "Digital Enterprise Architecture" },
+    { "label": "Based in", "value": "East Jakarta" }
+  ]
+}

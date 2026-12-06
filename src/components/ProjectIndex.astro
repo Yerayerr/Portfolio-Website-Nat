@@ -1,0 +1,186 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+  filterable?: boolean;
+}
+const { projects, filterable = false } = Astro.props;
+const categories = [...new Set(projects.map((p) => p.data.category))];
+---
+
+<div class="index" data-index>
+  {
+    filterable && categories.length > 1 && (
+      <div class="filters" role="group" aria-label="Filter projects by type">
+        <button type="button" aria-pressed="true" data-filter="all">
+          All
+        </button>
+        {categories.map((c) => (
+          <button type="button" aria-pressed="false" data-filter={c}>
+            {c}
+          </button>
+        ))}
+      </div>
+    )
+  }
+
+  <div class="table" role="table" aria-label="Projects">
+    <div class="row row--head" role="row">
+      <span role="columnheader">Year</span>
+      <span role="columnheader">Project</span>
+      <span role="columnheader">Type</span>
+      <span role="columnheader">Tools</span>
+      <span role="columnheader"><span class="visually-hidden">Open</span></span>
+    </div>
+    {
+      projects.map((p) => (
+        <a class="row" role="row" href={`/work/${p.id}/`} data-category={p.data.category}>
+          <span role="cell" class="year">{p.data.date.getFullYear()}</span>
+          <span role="cell" class="title">
+            <strong>{p.data.title}</strong>
+            <span class="summary">{p.data.summary}</span>
+          </span>
+          <span role="cell" class="cat">
+            <span class="tag">{p.data.category}</span>
+          </span>
+          <span role="cell" class="tools">{p.data.tools.join(', ')}</span>
+          <span role="cell" class="go" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="14" height="14">
+              <path d="M4 12 12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+          </span>
+        </a>
+      ))
+    }
+    <div class="row row--empty" role="row">
+      <span role="cell" class="year">Next</span>
+      <span role="cell" class="title">
+        <strong>Another case study is in the works</strong>
+        <span class="summary">I add projects here as they wrap up. In the meantime, ask me about the analysis behind my current leasing work.</span>
+      </span>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-index]').forEach((index) => {
+    const buttons = index.querySelectorAll<HTMLButtonElement>('[data-filter]');
+    const rows = index.querySelectorAll<HTMLElement>('[data-category]');
+    buttons.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const f = btn.dataset.filter;
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        rows.forEach((r) => (r.hidden = f !== 'all' && r.dataset.category !== f));
+      }),
+    );
+  });
+</script>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .filters button {
+    border: 1px solid var(--line);
+    background: transparent;
+    padding: 0.4rem 0.95rem;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .filters button[aria-pressed='true'] {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: transparent;
+  }
+  .table {
+    border-top: 1px solid var(--line);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 2.4fr) minmax(0, 1fr) minmax(0, 1fr) 2.25rem;
+    gap: 1.25rem;
+    align-items: center;
+    padding: 1.15rem 1rem;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+    color: inherit;
+    border-radius: 0;
+    transition: background-color 0.25s ease, color 0.25s ease, border-radius 0.25s ease;
+  }
+  .row--head {
+    padding-block: 0.65rem;
+    font-size: 0.8rem;
+    color: var(--text-soft);
+  }
+  a.row:hover,
+  a.row:focus-visible {
+    background: var(--kombu);
+    color: var(--bone);
+    border-radius: 14px;
+  }
+  :global([data-theme='dusk']) a.row:hover,
+  :global([data-theme='dusk']) a.row:focus-visible {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  a.row:hover .tag {
+    background: rgb(229 215 196 / 0.18);
+    color: inherit;
+  }
+  .year {
+    font-variant-numeric: tabular-nums;
+    color: var(--text-soft);
+    font-size: 0.9rem;
+  }
+  a.row:hover .year {
+    color: inherit;
+  }
+  .title {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .title strong {
+    font-family: var(--serif);
+    font-weight: 450;
+    font-size: var(--step-1);
+  }
+  .summary {
+    font-size: 0.9rem;
+    opacity: 0.8;
+  }
+  .tools {
+    font-size: 0.88rem;
+  }
+  .go {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+  }
+  .row--empty {
+    color: var(--text-soft);
+  }
+  .row--empty .title strong {
+    font-style: italic;
+  }
+  @media (max-width: 760px) {
+    .row {
+      grid-template-columns: 3.5rem minmax(0, 1fr) 2.25rem;
+    }
+    .row--head,
+    .cat,
+    .tools {
+      display: none;
+    }
+    .row--empty {
+      grid-template-columns: 3.5rem minmax(0, 1fr);
+    }
+  }
+</style>

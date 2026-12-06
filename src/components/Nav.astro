@@ -1,0 +1,148 @@
+---
+const base = Astro.url.pathname === '/' ? '' : '/';
+const links = [
+  { href: `${base}#work`, label: 'Work' },
+  { href: `${base}#experience`, label: 'Experience' },
+  { href: `${base}#about`, label: 'About' },
+  { href: `${base}#contact`, label: 'Contact' },
+];
+---
+
+<header class="nav-wrap">
+  <nav class="nav" aria-label="Main">
+    <a class="mark" href="/" aria-label="Natasha Vania, home">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+        <path d="M16 2 C17 11 21 15 30 16 C21 17 17 21 16 30 C15 21 11 17 2 16 C11 15 15 11 16 2 Z" fill="currentColor" />
+      </svg>
+      <span>Natasha Vania</span>
+    </a>
+    <ul class="links">
+      {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+    </ul>
+    <button class="theme" type="button" aria-pressed="false" data-theme-toggle>
+      <span class="theme-track" aria-hidden="true"><span class="theme-knob"></span></span>
+      <span class="theme-label">Dusk</span>
+    </button>
+  </nav>
+</header>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  const root = document.documentElement;
+  const sync = () => {
+    const dusk = root.dataset.theme === 'dusk';
+    btn?.setAttribute('aria-pressed', String(dusk));
+    const label = btn?.querySelector('.theme-label');
+    if (label) label.textContent = dusk ? 'Day' : 'Dusk';
+    btn?.setAttribute('aria-label', dusk ? 'Switch to day theme' : 'Switch to dusk theme');
+  };
+  sync();
+  btn?.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dusk' ? 'day' : 'dusk';
+    localStorage.setItem('theme', root.dataset.theme);
+    sync();
+  });
+</script>
+
+<style>
+  .nav-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    padding: calc(var(--frame) + 0.5rem) calc(var(--frame) + 0.5rem) 0;
+    margin-bottom: calc(-1 * (var(--frame) + 0.5rem + 3.6rem));
+    pointer-events: none;
+  }
+  .nav {
+    pointer-events: auto;
+    max-width: var(--max);
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.45rem 0.5rem 0.45rem 1rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 82%, transparent);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    border: 1px solid var(--line);
+    color: var(--text);
+    min-height: 3.6rem;
+  }
+  .mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    text-decoration: none;
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    color: var(--text);
+  }
+  .mark svg {
+    color: var(--moss);
+    width: 22px;
+    height: 22px;
+  }
+  .links {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0 0 0 auto;
+    padding: 0;
+  }
+  .links a {
+    display: block;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.93rem;
+    text-decoration: none;
+    color: var(--text-soft);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .links a:hover {
+    background: color-mix(in srgb, var(--moss) 20%, transparent);
+    color: var(--text);
+  }
+  .theme {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    border: 0;
+    background: var(--accent);
+    color: var(--on-accent);
+    border-radius: 999px;
+    padding: 0.5rem 0.9rem 0.5rem 0.55rem;
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 540;
+  }
+  .theme-track {
+    position: relative;
+    width: 2.1rem;
+    height: 1.2rem;
+    border-radius: 999px;
+    border: 1.5px solid currentColor;
+  }
+  .theme-knob {
+    position: absolute;
+    top: 50%;
+    left: 0.15rem;
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    background: currentColor;
+    transform: translateY(-50%);
+    transition: transform 0.3s ease;
+  }
+  .theme[aria-pressed='true'] .theme-knob {
+    transform: translate(0.85rem, -50%);
+  }
+  @media (max-width: 720px) {
+    .links {
+      display: none;
+    }
+    .theme {
+      margin-left: auto;
+    }
+  }
+</style>

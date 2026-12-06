@@ -1,0 +1,89 @@
+---
+import profile from '../data/profile.json';
+---
+
+<section id="contact" class="contact" aria-labelledby="contact-title">
+  <div class="container inner">
+    <h2 id="contact-title">Have a dataset that needs a second look?</h2>
+    <p>I'm open to data analyst and research roles, and happy to talk through a problem first.</p>
+    <div class="actions">
+      <a class="btn btn--light" href={`mailto:${profile.email}`}>Email me</a>
+      <button type="button" class="btn btn--ghost" data-copy={profile.email}>
+        <span data-copy-label>Copy email address</span>
+      </button>
+      <a class="btn btn--ghost" href={profile.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+      {profile.cv && <a class="btn btn--ghost" href={profile.cv}>Download CV</a>}
+    </div>
+    <p class="email">{profile.email}</p>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+    const label = btn.querySelector('[data-copy-label]')!;
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy!);
+        label.textContent = 'Email address copied';
+      } catch {
+        label.textContent = 'Copy failed. Select the address below.';
+      }
+      setTimeout(() => (label.textContent = 'Copy email address'), 2500);
+    });
+  });
+</script>
+
+<style>
+  .contact {
+    margin: clamp(4rem, 8vw, 6rem) var(--frame) 0;
+    background: var(--kombu);
+    color: var(--bone);
+    border-radius: var(--radius-lg);
+    padding-block: clamp(4.5rem, 10vw, 8rem);
+    position: relative;
+    overflow: hidden;
+  }
+  :global([data-theme='dusk']) .contact {
+    background: var(--kombu-deep);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .contact::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 55% at 50% 115%, rgb(136 144 99 / 0.6), transparent 100%);
+    pointer-events: none;
+  }
+  .inner {
+    position: relative;
+    display: grid;
+    gap: 1.25rem;
+    justify-items: center;
+    text-align: center;
+  }
+  h2 {
+    font-size: var(--step-4);
+    max-width: 16ch;
+  }
+  .inner > p {
+    max-width: 34rem;
+    color: rgb(229 215 196 / 0.8);
+    font-size: var(--step-1);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+  .btn--light {
+    background: var(--bone);
+    color: var(--kombu-deep);
+  }
+  .email {
+    font-size: 0.9rem;
+    color: rgb(229 215 196 / 0.6);
+    user-select: all;
+  }
+</style>

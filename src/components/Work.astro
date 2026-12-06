@@ -1,0 +1,155 @@
+---
+import { getCollection } from 'astro:content';
+import CoverArt from './CoverArt.astro';
+import ProjectIndex from './ProjectIndex.astro';
+
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+const featured = projects.find((p) => p.data.featured) ?? projects[0];
+const shown = projects.slice(0, 6);
+const fmt = (d: Date) => d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+---
+
+<section id="work" class="section" aria-labelledby="work-title">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="work-title">Selected work</h2>
+      <p>Analysis, automation, and research I can show. Each one starts with a question someone actually asked.</p>
+    </div>
+
+    {
+      featured && (
+        <article class="feature">
+          <a class="feature-cover" href={`/work/${featured.id}/`} tabindex="-1" aria-hidden="true">
+            <CoverArt seed={featured.data.title} src={featured.data.cover} alt="" />
+          </a>
+          <div class="feature-body">
+            <p class="feature-meta">
+              <span class="tag">{featured.data.category}</span>
+              <span>{fmt(featured.data.date)}</span>
+            </p>
+            <h3>
+              <a href={`/work/${featured.id}/`}>{featured.data.title}</a>
+            </h3>
+            <p class="feature-summary">{featured.data.summary}</p>
+            {featured.data.outcome && (
+              <p class="feature-outcome">
+                <span>Outcome</span>
+                {featured.data.outcome}
+              </p>
+            )}
+            <dl class="feature-facts">
+              {featured.data.role && (
+                <div>
+                  <dt>Role</dt>
+                  <dd>{featured.data.role}</dd>
+                </div>
+              )}
+              {featured.data.tools.length > 0 && (
+                <div>
+                  <dt>Tools</dt>
+                  <dd>{featured.data.tools.join(', ')}</dd>
+                </div>
+              )}
+            </dl>
+            <a class="btn" href={`/work/${featured.id}/`}>
+              Read the case study
+            </a>
+          </div>
+        </article>
+      )
+    }
+
+    <h3 class="index-title">All projects</h3>
+    <ProjectIndex projects={shown} />
+    {
+      projects.length > shown.length && (
+        <p class="more">
+          <a class="btn btn--ghost" href="/work/">
+            See all {projects.length} projects
+          </a>
+        </p>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .feature {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: center;
+    margin-bottom: clamp(4rem, 8vw, 6rem);
+  }
+  .feature-cover {
+    display: block;
+    max-width: 380px;
+  }
+  .feature-body {
+    display: grid;
+    gap: 1.1rem;
+    justify-items: start;
+  }
+  .feature-meta {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    font-size: 0.9rem;
+    color: var(--text-soft);
+  }
+  .feature h3 {
+    font-size: var(--step-3);
+  }
+  .feature h3 a {
+    text-decoration: none;
+  }
+  .feature h3 a:hover {
+    text-decoration: underline;
+  }
+  .feature-summary {
+    font-size: var(--step-1);
+    max-width: 34rem;
+  }
+  .feature-outcome {
+    max-width: 34rem;
+    padding-left: 1rem;
+    border-left: 3px solid var(--moss);
+    color: var(--text-soft);
+  }
+  .feature-outcome span {
+    display: block;
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--text);
+  }
+  .feature-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2.5rem;
+    margin: 0;
+  }
+  .feature-facts dt {
+    font-size: 0.8rem;
+    color: var(--text-soft);
+  }
+  .feature-facts dd {
+    margin: 0;
+  }
+  .index-title {
+    font-size: var(--step-2);
+    margin-bottom: 1rem;
+  }
+  .more {
+    margin-top: 2rem;
+  }
+  @media (max-width: 760px) {
+    .feature {
+      grid-template-columns: 1fr;
+    }
+    .feature-cover {
+      max-width: 240px;
+    }
+  }
+</style>

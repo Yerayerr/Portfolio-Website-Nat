@@ -1,0 +1,199 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import CoverArt from '../../components/CoverArt.astro';
+import Contact from '../../components/Contact.astro';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+  );
+  return projects.map((project, i) => ({
+    params: { id: project.id },
+    props: { project, next: projects[(i + 1) % projects.length] },
+  }));
+}
+
+const { project, next } = Astro.props;
+const { Content } = await render(project);
+const d = project.data;
+const fmt = (date: Date) => date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+---
+
+<Base title={d.title} description={d.summary}>
+  <article class="case">
+    <header class="container head">
+      <a class="back" href="/#work">Back to all work</a>
+      <div class="head-grid">
+        <div class="head-text">
+          <p class="meta"><span class="tag">{d.category}</span> {fmt(d.date)}</p>
+          <h1>{d.title}</h1>
+          <p class="summary">{d.summary}</p>
+          <dl class="facts">
+            {d.role && <div><dt>Role</dt><dd>{d.role}</dd></div>}
+            {d.tools.length > 0 && <div><dt>Tools</dt><dd>{d.tools.join(', ')}</dd></div>}
+            {d.outcome && <div class="wide"><dt>Outcome</dt><dd>{d.outcome}</dd></div>}
+          </dl>
+          {d.link && <a class="btn" href={d.link} target="_blank" rel="noopener">View the project</a>}
+        </div>
+        <div class="head-cover">
+          <CoverArt seed={d.title} src={d.cover} alt={d.cover ? `${d.title} cover` : ''} />
+        </div>
+      </div>
+    </header>
+
+    <div class="container prose">
+      <Content />
+    </div>
+
+    {next && next.id !== project.id && (
+      <nav class="container next" aria-label="Next project">
+        <a href={`/work/${next.id}/`}>
+          <span>Next project</span>
+          <strong>{next.data.title}</strong>
+        </a>
+      </nav>
+    )}
+  </article>
+  <Contact />
+</Base>
+
+<style>
+  .case {
+    padding-top: clamp(7.5rem, 13vw, 10rem);
+  }
+  .back {
+    font-size: 0.9rem;
+    color: var(--text-soft);
+  }
+  .head-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: end;
+    margin-top: 2rem;
+    padding-bottom: clamp(3rem, 6vw, 4.5rem);
+    border-bottom: 1px solid var(--line);
+  }
+  .head-text {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+  .meta {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    color: var(--text-soft);
+    font-size: 0.9rem;
+  }
+  h1 {
+    font-size: var(--step-4);
+  }
+  .summary {
+    font-size: var(--step-1);
+    max-width: 36rem;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, auto));
+    gap: 1rem 3rem;
+    margin: 0;
+  }
+  .facts .wide {
+    grid-column: 1 / -1;
+    max-width: 36rem;
+  }
+  .facts dt {
+    font-size: 0.8rem;
+    color: var(--text-soft);
+  }
+  .facts dd {
+    margin: 0;
+  }
+  .head-cover {
+    max-width: 320px;
+    width: 100%;
+    justify-self: end;
+  }
+  .prose {
+    max-width: calc(40rem + 2 * var(--gutter));
+    padding-block: clamp(3rem, 6vw, 4.5rem);
+    font-size: 1.1rem;
+    line-height: 1.7;
+  }
+  .prose :global(h2) {
+    font-size: var(--step-3);
+    margin: 2.75rem 0 1rem;
+  }
+  .prose :global(h3) {
+    font-size: var(--step-2);
+    margin: 2rem 0 0.75rem;
+  }
+  .prose :global(p),
+  .prose :global(ul),
+  .prose :global(ol) {
+    margin: 0 0 1.1rem;
+  }
+  .prose :global(li) {
+    margin-bottom: 0.4rem;
+  }
+  .prose :global(li::marker) {
+    color: var(--moss);
+  }
+  .prose :global(img) {
+    border-radius: var(--radius-md);
+    margin: 2rem 0;
+  }
+  .prose :global(blockquote) {
+    margin: 2rem 0;
+    padding-left: 1.25rem;
+    border-left: 3px solid var(--moss);
+    font-family: var(--serif);
+    font-size: var(--step-1);
+  }
+  .prose :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+    margin: 1.5rem 0;
+  }
+  .prose :global(th),
+  .prose :global(td) {
+    text-align: left;
+    padding: 0.6rem 0.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .prose :global(code) {
+    background: var(--surface-2);
+    padding: 0.1rem 0.35rem;
+    border-radius: 5px;
+    font-size: 0.9em;
+  }
+  .next a {
+    display: grid;
+    gap: 0.25rem;
+    padding: 2rem 0;
+    border-top: 1px solid var(--line);
+    text-decoration: none;
+  }
+  .next span {
+    font-size: 0.85rem;
+    color: var(--text-soft);
+  }
+  .next strong {
+    font-family: var(--serif);
+    font-weight: 420;
+    font-size: var(--step-3);
+  }
+  @media (max-width: 760px) {
+    .head-grid {
+      grid-template-columns: 1fr;
+    }
+    .head-cover {
+      justify-self: start;
+      max-width: 220px;
+      order: -1;
+    }
+  }
+</style>

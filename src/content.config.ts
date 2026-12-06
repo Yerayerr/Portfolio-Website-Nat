@@ -1,0 +1,26 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+/**
+ * Projects live as Markdown files in src/content/projects.
+ * Add one by dropping in a new .md file (or use Pages CMS — see README).
+ */
+const projects = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string(),
+    date: z.coerce.date(),
+    category: z.enum(['Data analysis', 'Automation', 'Research', 'Dashboard', 'Systems analysis', 'UI/UX']),
+    role: z.string().optional(),
+    tools: z.array(z.string()).default([]),
+    outcome: z.string().optional(),
+    cover: z.string().optional(),
+    link: z.string().optional(),
+    featured: z.boolean().default(false),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { projects };

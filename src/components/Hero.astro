@@ -1,0 +1,482 @@
+---
+import profile from '../data/profile.json';
+import experience from '../data/experience.json';
+
+// ---- Career chart geometry -------------------------------------------------
+const W = 1000;
+const H = 340;
+const TOP = 48;
+const BOTTOM = 92; // room for the hill under the line
+const START = new Date('2022-01-01').getTime();
+const END = new Date('2027-12-31').getTime();
+const NOW = Date.now();
+
+const xOf = (t: number) => ((t - START) / (END - START)) * W;
+const yOf = (lean: number) => H - BOTTOM - lean * (H - TOP - BOTTOM);
+const month = (s: string) => new Date(`${s.length === 4 ? `${s}-01` : s}-01`).getTime();
+const fmt = (s: string) =>
+  s ? new Date(month(s)).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : 'Present';
+
+const roles = [...experience.roles].sort((a, b) => month(a.start) - month(b.start));
+const milestones = roles.map((r) => ({
+  x: xOf(month(r.start)),
+  y: yOf(r.dataLean),
+  title: r.short,
+  org: r.org,
+  when: `${fmt(r.start)} to ${fmt(r.end)}`,
+  note: r.summary,
+}));
+
+const last = milestones[milestones.length - 1];
+const nowX = Math.min(xOf(NOW), W - 60);
+const actual = [
+  { x: 0, y: yOf(0.3) },
+  ...milestones.map(({ x, y }) => ({ x, y })),
+  { x: Math.max(nowX, last.x + 20), y: last.y - 6 },
+];
+const forecastEnd = { x: W, y: yOf(0.96) };
+
+// Catmull-Rom spline converted to cubic Béziers, for a soft hill-like line.
+function smooth(pts: { x: number; y: number }[], k = 0.18) {
+  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] ?? pts[i];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[i + 2] ?? p2;
+    const c1 = { x: p1.x + (p2.x - p0.x) * k, y: p1.y + (p2.y - p0.y) * k };
+    const c2 = { x: p2.x - (p3.x - p1.x) * k, y: p2.y - (p3.y - p1.y) * k };
+    d += ` C ${c1.x.toFixed(1)} ${c1.y.toFixed(1)}, ${c2.x.toFixed(1)} ${c2.y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+  }
+  return d;
+}
+
+const linePath = smooth(actual);
+const tail = actual[actual.length - 1];
+const forecastCurve = `Q ${(tail.x + W) / 2} ${tail.y - 10}, ${forecastEnd.x} ${forecastEnd.y}`;
+const forecastPath = `M ${tail.x} ${tail.y} ${forecastCurve}`;
+const areaPath = `${linePath} ${forecastCurve} L ${W} ${H} L 0 ${H} Z`;
+const bandPath = `M ${tail.x} ${tail.y} L ${W} ${forecastEnd.y - 34} L ${W} ${forecastEnd.y + 40} Z`;
+const nowPct = (tail.x / W) * 100;
+
+const years = [2022, 2023, 2024, 2025, 2026, 2027].map((y) => ({
+  y,
+  x: xOf(new Date(`${y}-01-01`).getTime()),
+}));
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="rays" aria-hidden="true"></div>
+  <div class="container hero-inner">
+    <div class="intro">
+      <p class="status"><span class="dot" aria-hidden="true"></span>Now: {profile.status}</p>
+      <h1 id="hero-title">
+        <span>Natasha Vania</span>
+        <span>Sugijantono</span>
+      </h1>
+      <div class="lede">
+        <p class="role">{profile.role}, {profile.location}</p>
+        <p class="headline">{profile.headline}</p>
+        <div class="ctas">
+          <a class="btn btn--light" href="#work">See my work</a>
+          <a class="btn btn--ghost" href="#contact">Get in touch</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <figure class="chart" data-chart>
+    <div class="chart-plot">
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="hill" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#889063" stop-opacity="0.55"></stop>
+            <stop offset="0.6" stop-color="#4a5733" stop-opacity="0.9"></stop>
+            <stop offset="1" stop-color="#283119"></stop>
+          </linearGradient>
+        </defs>
+        {[0.25, 0.5, 0.75, 1].map((g) => <line class="grid" x1="0" x2={W} y1={yOf(g)} y2={yOf(g)} />)}
+        {years.map((t) => <line class="grid grid--v" x1={t.x} x2={t.x} y1={TOP - 20} y2={H} />)}
+        <path class="band" d={bandPath}></path>
+        <path class="area" d={areaPath} fill="url(#hill)"></path>
+        <path class="line" d={linePath}></path>
+        <path class="forecast" d={forecastPath}></path>
+      </svg>
+
+      <span class="axis axis--top" aria-hidden="true">Closer to data</span>
+      <span class="axis axis--bottom" aria-hidden="true">Closer to design</span>
+      <span class="next" style={`left:${pct(W, W)};top:${pct(forecastEnd.y, H)}`} aria-hidden="true">Projected</span>
+      <span class="today" style={`left:${nowPct.toFixed(2)}%`} aria-hidden="true">Today</span>
+
+      {
+        years.map((t) => (
+          <span class="year" style={`left:${pct(t.x, W)}`} aria-hidden="true">
+            {t.y}
+          </span>
+        ))
+      }
+
+      <ol class="milestones" aria-label="Career milestones">
+        {
+          milestones.map((m, i) => (
+            <li style={`left:${pct(m.x, W)};top:${pct(m.y, H)};--i:${i}`}>
+              <button
+                type="button"
+                class="pin"
+                data-pin
+                data-title={m.title}
+                data-org={m.org}
+                data-when={m.when}
+                data-note={m.note}
+                aria-pressed={i === milestones.length - 1 ? 'true' : 'false'}
+              >
+                <span class="visually-hidden">
+                  {m.title}, {m.org}, {m.when}
+                </span>
+              </button>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="readout" data-readout role="status" aria-live="polite">
+        <p class="readout-when">{last && milestones[milestones.length - 1].when}</p>
+        <p class="readout-title">{milestones[milestones.length - 1].title}</p>
+        <p class="readout-org">{milestones[milestones.length - 1].org}</p>
+        <p class="readout-note">{milestones[milestones.length - 1].note}</p>
+      </div>
+    </div>
+    <figcaption class="container">
+      My career so far, plotted by how close each role sits to data. Select a point to read it; the dashed line is the projection.
+    </figcaption>
+  </figure>
+</section>
+
+<script>
+  const chart = document.querySelector<HTMLElement>('[data-chart]');
+  if (chart) {
+    const pins = [...chart.querySelectorAll<HTMLButtonElement>('[data-pin]')];
+    const readout = chart.querySelector<HTMLElement>('[data-readout]')!;
+    const set = (sel: string, v = '') => {
+      const el = readout.querySelector(sel);
+      if (el) el.textContent = v;
+    };
+    const show = (pin: HTMLButtonElement) => {
+      pins.forEach((p) => p.setAttribute('aria-pressed', String(p === pin)));
+      set('.readout-when', pin.dataset.when);
+      set('.readout-title', pin.dataset.title);
+      set('.readout-org', pin.dataset.org);
+      set('.readout-note', pin.dataset.note);
+      const li = pin.parentElement as HTMLElement;
+      const left = parseFloat(li.style.left);
+      const plotW = (readout.parentElement as HTMLElement).clientWidth || 1;
+      const half = ((readout.offsetWidth / 2 + 12) / plotW) * 100;
+      readout.style.left = `${Math.min(Math.max(left, half), 100 - half)}%`;
+      readout.style.top = li.style.top;
+      readout.classList.toggle('is-below', parseFloat(li.style.top) < 55);
+    };
+    pins.forEach((pin) => {
+      pin.addEventListener('mouseenter', () => show(pin));
+      pin.addEventListener('focus', () => show(pin));
+      pin.addEventListener('click', () => show(pin));
+    });
+    const active = pins.find((p) => p.getAttribute('aria-pressed') === 'true');
+    if (active) show(active);
+  }
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    margin: var(--frame);
+    border-radius: var(--radius-lg);
+    background: var(--kombu);
+    color: var(--bone);
+    overflow: hidden;
+    isolation: isolate;
+    padding-top: clamp(6.5rem, 11vw, 8.5rem);
+  }
+  :global([data-theme='dusk']) .hero {
+    background: var(--kombu-deep);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .rays {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: repeating-conic-gradient(from 180deg at 50% -8%, rgb(207 187 153 / 0.09) 0deg 0.6deg, transparent 0.6deg 5deg);
+    mask-image: radial-gradient(ellipse 70% 75% at 50% 0%, #000 10%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 75% at 50% 0%, #000 10%, transparent 75%);
+  }
+  .intro {
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.25rem);
+  }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    justify-self: start;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid rgb(229 215 196 / 0.3);
+    font-size: 0.88rem;
+    color: rgb(229 215 196 / 0.9);
+  }
+  .dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--tan);
+  }
+  h1 {
+    font-size: var(--step-5);
+    font-weight: 380;
+    font-variation-settings: 'opsz' 72;
+    letter-spacing: -0.035em;
+    line-height: 0.92;
+  }
+  h1 span {
+    display: block;
+  }
+  h1 span:last-child {
+    padding-left: clamp(1.5rem, 9vw, 8rem);
+    color: var(--tan);
+  }
+  .lede {
+    display: grid;
+    gap: 1rem;
+    max-width: 34rem;
+    margin-left: auto;
+  }
+  @media (min-width: 1100px) {
+    .intro {
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 3rem;
+      align-items: end;
+    }
+    .status {
+      grid-column: 1 / -1;
+    }
+    .lede {
+      max-width: 24rem;
+      padding-bottom: 0.6rem;
+    }
+  }
+  .role {
+    font-size: 0.95rem;
+    color: rgb(229 215 196 / 0.75);
+  }
+  .headline {
+    font-family: var(--serif);
+    font-size: var(--step-2);
+    line-height: 1.25;
+    font-variation-settings: 'opsz' 36;
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+  .btn--light {
+    background: var(--bone);
+    color: var(--kombu-deep);
+  }
+
+  /* Chart */
+  .chart {
+    margin: clamp(1rem, 3vw, 2rem) 0 0;
+  }
+  .chart-plot {
+    position: relative;
+    height: clamp(260px, 34vw, 400px);
+  }
+  .chart svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .grid {
+    stroke: rgb(229 215 196 / 0.12);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 2 6;
+  }
+  .grid--v {
+    stroke-dasharray: none;
+    stroke: rgb(229 215 196 / 0.07);
+  }
+  .line {
+    fill: none;
+    stroke: var(--tan);
+    stroke-width: 2.5;
+    vector-effect: non-scaling-stroke;
+    clip-path: inset(0 100% 0 0);
+    animation: draw 2.2s cubic-bezier(0.6, 0.05, 0.2, 1) 0.2s forwards;
+  }
+  .forecast {
+    fill: none;
+    stroke: var(--tan);
+    stroke-width: 2;
+    stroke-dasharray: 6 7;
+    vector-effect: non-scaling-stroke;
+    opacity: 0;
+    animation: fade 0.8s ease 2.2s forwards;
+  }
+  .band {
+    fill: rgb(207 187 153 / 0.1);
+    opacity: 0;
+    animation: fade 0.8s ease 2.3s forwards;
+  }
+  @keyframes draw {
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes fade {
+    to {
+      opacity: 1;
+    }
+  }
+  .axis,
+  .year,
+  .next {
+    position: absolute;
+    font-size: 0.75rem;
+    color: rgb(229 215 196 / 0.55);
+    pointer-events: none;
+  }
+  .axis {
+    left: var(--gutter);
+  }
+  .axis--top {
+    top: 6%;
+  }
+  .axis--bottom {
+    top: 68%;
+  }
+  .year {
+    bottom: 0.9rem;
+    transform: translateX(0.4rem);
+    font-variant-numeric: tabular-nums;
+  }
+  .today {
+    position: absolute;
+    top: 0;
+    bottom: 2.6rem;
+    width: 0;
+    border-left: 1px dashed rgb(207 187 153 / 0.35);
+    padding-left: 0.4rem;
+    font-size: 0.75rem;
+    color: rgb(229 215 196 / 0.55);
+    pointer-events: none;
+  }
+  .next {
+    transform: translate(calc(-100% - 1.25rem), 90%);
+    color: var(--tan);
+    opacity: 0;
+    animation: fade 0.8s ease 2.4s forwards;
+  }
+  .milestones {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .milestones li {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    animation: fade 0.5s ease forwards;
+    animation-delay: calc(0.6s + var(--i) * 0.3s);
+  }
+  .pin {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    padding: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+  }
+  .pin::before {
+    content: '';
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    background: var(--kombu);
+    border: 2.5px solid var(--tan);
+    transition: transform 0.2s ease, background-color 0.2s ease;
+  }
+  .pin:hover::before,
+  .pin[aria-pressed='true']::before {
+    transform: scale(1.35);
+    background: var(--bone);
+  }
+  .readout {
+    position: absolute;
+    transform: translate(-50%, calc(-100% - 1.4rem));
+    width: min(19rem, 70vw);
+    padding: 0.85rem 1rem;
+    border-radius: 14px;
+    background: rgb(239 231 218 / 0.96);
+    color: var(--kombu-deep);
+    box-shadow: 0 18px 40px -18px rgb(20 26 12 / 0.6);
+    pointer-events: none;
+    transition: left 0.35s ease, top 0.35s ease;
+    opacity: 0;
+    animation: fade 0.6s ease 2.4s forwards;
+  }
+  .readout-when {
+    font-size: 0.75rem;
+    color: var(--noir);
+    font-variant-numeric: tabular-nums;
+  }
+  .readout-title {
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    line-height: 1.2;
+  }
+  .readout-org {
+    font-size: 0.82rem;
+    font-weight: 560;
+  }
+  .readout-note {
+    font-size: 0.82rem;
+    line-height: 1.45;
+    margin-top: 0.35rem;
+    color: #3f4630;
+  }
+  figcaption {
+    padding-block: 1rem 1.5rem;
+    font-size: 0.8rem;
+    color: rgb(229 215 196 / 0.6);
+    background: #283119;
+    max-width: none;
+  }
+  @media (max-width: 720px) {
+    .lede {
+      margin-left: 0;
+    }
+    .readout-note {
+      display: none;
+    }
+    .axis {
+      display: none;
+    }
+    .next {
+      display: none;
+    }
+  }
+  .readout.is-below {
+    transform: translate(-50%, 1.4rem);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .line {
+      clip-path: none;
+    }
+  }
+</style>

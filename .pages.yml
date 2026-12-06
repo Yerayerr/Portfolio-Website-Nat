@@ -1,0 +1,160 @@
+# Pages CMS configuration: https://pagescms.org/docs/configuration/
+# Sign in at https://app.pagescms.org with GitHub and open this repository.
+# Every save is a commit, and Vercel redeploys the site automatically.
+
+media:
+  input: public/uploads
+  output: /uploads
+
+content:
+  - name: projects
+    label: Projects
+    type: collection
+    path: src/content/projects
+    filename: "{primary}.md"
+    view:
+      fields: [title, category, date, draft]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - name: summary
+        label: One-line summary
+        type: text
+        required: true
+        description: Shown in the project list. Aim for one or two sentences.
+      - { name: date, label: Date, type: date, required: true }
+      - name: category
+        label: Type of work
+        type: select
+        required: true
+        options:
+          values: [Data analysis, Automation, Research, Dashboard, Systems analysis, UI/UX]
+      - { name: role, label: My role, type: string }
+      - { name: tools, label: Tools, type: string, list: true }
+      - name: outcome
+        label: Outcome
+        type: text
+        description: The result in one sentence. Numbers help.
+      - name: cover
+        label: Cover image
+        type: image
+        description: Optional. Without one, the site draws a chart cover for you.
+      - { name: link, label: External link, type: string, description: "Optional: dashboard, repo, or slides." }
+      - name: featured
+        label: Feature on the homepage
+        type: boolean
+        default: false
+      - name: draft
+        label: Draft (hidden from the site)
+        type: boolean
+        default: false
+      - { name: body, label: Case study, type: rich-text }
+
+  - name: profile
+    label: Profile
+    type: file
+    path: src/data/profile.json
+    format: json
+    fields:
+      - { name: name, label: Full name, type: string }
+      - { name: shortName, label: Short name, type: string }
+      - { name: role, label: Role line, type: string }
+      - { name: location, label: Location, type: string }
+      - { name: status, label: Current position (hero badge), type: string }
+      - { name: headline, label: Headline, type: text }
+      - { name: intro, label: About intro, type: text }
+      - { name: email, label: Email, type: string }
+      - { name: linkedin, label: LinkedIn URL, type: string }
+      - { name: cv, label: CV file, type: file, description: Optional. Adds a Download CV button. }
+      - { name: languages, label: Languages, type: string, list: true }
+
+  - name: experience
+    label: Experience and education
+    type: file
+    path: src/data/experience.json
+    format: json
+    fields:
+      - name: roles
+        label: Roles
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Job title, type: string }
+          - { name: short, label: Short title (for the hero chart), type: string }
+          - { name: org, label: Organization, type: string }
+          - { name: start, label: Start (YYYY-MM), type: string }
+          - { name: end, label: End (YYYY-MM, empty for present), type: string }
+          - { name: place, label: Location, type: string }
+          - { name: kind, label: Kind, type: string }
+          - { name: summary, label: Summary, type: text }
+          - { name: points, label: What I did, type: string, list: true }
+          - name: dataLean
+            label: Closeness to data (0 to 1)
+            type: number
+            description: Height of this role on the hero chart. 0 is pure design, 1 is pure data.
+      - name: education
+        label: Education
+        type: object
+        list: true
+        fields:
+          - { name: school, label: School, type: string }
+          - { name: degree, label: Degree, type: string }
+          - { name: start, label: Start, type: string }
+          - { name: end, label: End, type: string }
+          - { name: note, label: Note, type: string }
+      - name: recognition
+        label: Awards, certificates, publications
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Title, type: string }
+          - { name: detail, label: Detail, type: string }
+          - name: kind
+            label: Kind
+            type: select
+            options:
+              values: [Award, Certificate, Publication]
+      - name: toolkit
+        label: Toolkit
+        type: object
+        list: true
+        fields:
+          - { name: group, label: Group, type: string }
+          - { name: items, label: Items, type: string, list: true }
+
+  - name: about
+    label: About me (fun bits)
+    type: file
+    path: src/data/about.json
+    format: json
+    fields:
+      - name: lenses
+        label: Designer and analyst toggle
+        type: object
+        list: true
+        fields:
+          - { name: id, label: ID, type: string }
+          - { name: label, label: Button label, type: string }
+          - { name: question, label: Question, type: string }
+          - { name: body, label: Text, type: text }
+      - { name: facts, label: Fun facts, type: string, list: true }
+      - name: song
+        label: Currently on repeat
+        type: object
+        fields:
+          - { name: title, label: Song, type: string }
+          - { name: artist, label: Artist, type: string }
+          - { name: note, label: Label, type: string }
+          - { name: link, label: Spotify link, type: string }
+          - { name: cover, label: Album cover, type: image }
+      - name: now
+        label: Right now
+        type: object
+        list: true
+        fields:
+          - { name: label, label: Label, type: string }
+          - { name: value, label: Value, type: string }
