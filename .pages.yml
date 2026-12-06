@@ -163,3 +163,19 @@ content:
         fields:
           - { name: label, label: Label, type: string }
           - { name: value, label: Value, type: string }
+
+  - name: not-me
+    label: What I am not
+    type: file
+    path: src/data/not-me.json
+    format: json
+    fields:
+      - { name: intro, label: Intro, type: text }
+      - name: items
+        label: Roles I'm not
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Job title, type: string }
+          - { name: that, label: What that role does, type: text }
+          - { name: instead, label: What I do instead, type: text }

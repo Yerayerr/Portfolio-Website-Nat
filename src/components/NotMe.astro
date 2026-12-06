@@ -1,0 +1,134 @@
+---
+// "What I am not": job titles that sound similar but aren't the goal. Edit in src/data/not-me.json.
+import notMe from '../data/not-me.json';
+---
+
+<section id="not-me" class="section not-me" aria-labelledby="not-me-title">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="not-me-title">What I am not</h2>
+      <p>{notMe.intro}</p>
+    </div>
+
+    <ul class="cards">
+      {
+        notMe.items.map((item) => (
+          <li class="card">
+            <p class="not">Not a</p>
+            <h3>
+              <span class="struck">{item.title}</span>
+            </h3>
+            <dl>
+              <div>
+                <dt>That role</dt>
+                <dd>{item.that}</dd>
+              </div>
+              <div class="instead">
+                <dt>What I do instead</dt>
+                <dd>{item.instead}</dd>
+              </div>
+            </dl>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<script>
+  // Draw the strike-through when each card scrolls into view.
+  const cards = document.querySelectorAll<HTMLElement>('.not-me .card');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.classList.add('is-in');
+            io.unobserve(e.target);
+          }
+        }
+      },
+      { threshold: 0.35 },
+    );
+    cards.forEach((c) => io.observe(c));
+  } else {
+    cards.forEach((c) => c.classList.add('is-in'));
+  }
+</script>
+
+<style>
+  .cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: clamp(1rem, 2.4vw, 1.5rem);
+  }
+  .card {
+    display: grid;
+    align-content: start;
+    gap: 0.35rem;
+    padding: clamp(1.5rem, 3vw, 2rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+  .not {
+    font-size: var(--step--1);
+    font-weight: 560;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--moss);
+  }
+  .card h3 {
+    font-family: var(--serif);
+    font-weight: 420;
+    font-size: var(--step-3);
+    line-height: 1.05;
+    margin-bottom: 1.1rem;
+  }
+  .struck {
+    color: var(--text-soft);
+    background-image: linear-gradient(var(--noir), var(--noir));
+    background-repeat: no-repeat;
+    background-position: 0 58%;
+    background-size: 0% 2px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    transition: background-size 0.7s cubic-bezier(0.6, 0, 0.2, 1) 0.15s;
+  }
+  :root[data-theme='dusk'] .struck {
+    background-image: linear-gradient(var(--tan), var(--tan));
+  }
+  .card.is-in .struck,
+  .card:hover .struck {
+    background-size: 100% 2px;
+  }
+  dl {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+  }
+  dt {
+    font-size: var(--step--1);
+    font-weight: 560;
+    color: var(--text-soft);
+    margin-bottom: 0.2rem;
+  }
+  dd {
+    margin: 0;
+  }
+  .instead {
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+  .instead dt {
+    color: var(--accent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .struck {
+      transition: none;
+    }
+  }
+</style>

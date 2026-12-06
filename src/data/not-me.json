@@ -1,0 +1,20 @@
+{
+  "intro": "Some job titles sound close to mine. Here is where the line sits, so we can skip the awkward interview.",
+  "items": [
+    {
+      "title": "Data Scientist",
+      "that": "Data scientists write code to build predictive models and machine-learning algorithms, often on large datasets.",
+      "instead": "I explain what the numbers already say: compare, project, and turn the result into a recommendation. I don't build or train models in code."
+    },
+    {
+      "title": "Data Admin",
+      "that": "Data admins enter, extract, and maintain records by hand so the data exists in the first place.",
+      "instead": "I work with that data once it exists: cleaning it, questioning it, and finding what it means for the next decision."
+    },
+    {
+      "title": "Software Engineer",
+      "that": "Software engineers design and write the code that becomes your product.",
+      "instead": "I document requirements as a business analyst and map how current systems work as a systems analyst. I hand the build to engineers rather than code it from scratch."
+    }
+  ]
+}
