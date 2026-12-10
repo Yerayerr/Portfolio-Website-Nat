@@ -12,7 +12,12 @@ import profile from '../data/profile.json';
         <span data-copy-label>Copy email address</span>
       </button>
       <a class="btn btn--ghost" href={profile.linkedin} target="_blank" rel="noopener">LinkedIn</a>
-      {profile.cv && <a class="btn btn--ghost" href={profile.cv}>Download CV</a>}
+      {profile.cv && <a class="btn btn--ghost" href={profile.cv} download>Download CV</a>}
+      {profile.transcript && (
+        <a class="btn btn--ghost" href={profile.transcript} target="_blank" rel="noopener">
+          View bachelor's transcript
+        </a>
+      )}
     </div>
     <p class="email">{profile.email}</p>
   </div>
