@@ -92,7 +92,7 @@
     },
     {
       "school": "BINUS University",
-      "degree": "Bachelor of Technology, Business Information Technology",
+      "degree": "Bachelor of Information Technology, Business Information Technology",
       "start": "2022",
       "end": "2026",
       "note": "GPA 3.85, magna cum laude. Full scholarship."
@@ -152,16 +152,6 @@
     {
       "title": "Mendix Rapid Developer",
       "detail": "Mendix",
-      "kind": "Certificate"
-    },
-    {
-      "title": "UX Research and Information Architecture",
-      "detail": "Course",
-      "kind": "Certificate"
-    },
-    {
-      "title": "UI/UX Research and Design: Fullstack Intensive Bootcamp",
-      "detail": "Bootcamp",
       "kind": "Certificate"
     }
   ],
