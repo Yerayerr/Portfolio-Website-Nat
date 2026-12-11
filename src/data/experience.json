@@ -7,12 +7,12 @@
       "end": "",
       "place": "North Jakarta",
       "kind": "Analysis",
-      "summary": "Keeps the numbers behind the malls honest, from tenancy records to five-year projections.",
+      "summary": "Forecasting, variance and feasibility analysis for a retail property developer.",
       "points": [
-        "Maintain mall tenancy and leasing data as the single reference for leasing decisions.",
-        "Project future cash flows for existing malls and new business developments.",
-        "Compare past projections against actual performance to explain variance and tighten future forecasts.",
-        "Run feasibility studies on potential new developments."
+        "Build cash flow projections and feasibility studies for existing malls and new developments.",
+        "Compare projected and actual results to explain the gaps and make the next forecast sharper.",
+        "Automated the weekly leasing report in Excel and Power Query, with built-in checks that flag errors.",
+        "Keep the leasing data for Summarecon Villaggio Outlets (13,000 sqm of lettable space) accurate and up to date."
       ],
       "short": "Leasing R&D Analyst",
       "dataLean": 0.86
@@ -24,11 +24,12 @@
       "end": "2025-12",
       "place": "Central Jakarta",
       "kind": "Analysis",
-      "summary": "HR and payroll software. Led a goal tracking and performance management module from requirements to release.",
+      "summary": "HR and payroll software. I scoped and specified a goal tracking and performance module, then saw it through to release.",
       "points": [
-        "Translated stakeholder needs into business requirements and process flows for the developer team.",
-        "Prototyped and tested the goal tracking module inside BENEMICA HRIS before release.",
-        "The MVP shipped in 4 months and is now available to 150+ companies."
+        "Compared how HR teams work today with how they should work, to set the module's scope.",
+        "Turned stakeholder needs into functional and non-functional requirements and UML diagrams.",
+        "Led requirement validation and testing. The MVP shipped in 4 months and is used by 150+ companies.",
+        "Wrote the user guide, which cut support requests by 15%."
       ],
       "short": "Business System Analyst",
       "dataLean": 0.66
@@ -40,11 +41,11 @@
       "end": "2025-08",
       "place": "Singapore (remote)",
       "kind": "Research",
-      "summary": "Custom web and mobile apps for businesses. Research that fed straight into product decisions.",
+      "summary": "Custom web and mobile apps for businesses. My research decided which problems got fixed first.",
       "points": [
-        "Researched and tailored app experiences for 20+ client companies and 3 web designs.",
-        "Audited OClass Advantage and Ignite and identified usability gaps affecting 175+ companies.",
-        "Worked with cross-functional teams across Singapore, Pakistan, and Australia."
+        "Analyzed interviews with users and business owners at 20+ client companies to rank their pain points.",
+        "Audited OClass Advantage and Ignite and found usability gaps affecting 175+ companies.",
+        "Turned the findings into visual reports for teams in Singapore, Pakistan and Australia."
       ],
       "short": "UX Researcher",
       "dataLean": 0.42
@@ -57,10 +58,10 @@
       "place": "Bekasi",
       "kind": "Leadership",
       "volunteer": true,
-      "summary": "Led the creative direction of a university student organization for two years.",
+      "summary": "Led creative direction for PO BINUS, the university's interdenominational Christian student organization, for two years.",
       "points": [
-        "Directed design and staging for the university's 2024 Easter celebration, now the template for later years.",
-        "Planned and curated the organization's Instagram content to widen event reach."
+        "Directed the design and staging of the university's 2024 Easter celebration, which became the template for later years.",
+        "Planned and curated the organization's Instagram content to reach more students."
       ],
       "short": "Creative Director",
       "dataLean": 0.16
@@ -68,15 +69,14 @@
     {
       "title": "Education Counselor",
       "org": "BINUS University, Marketing",
-      "start": "2022-06",
+      "start": "2022-05",
       "end": "2023-04",
       "place": "Bekasi",
       "kind": "Data",
-      "summary": "Student recruitment, and my first real dataset: the prospective-student pipeline.",
+      "summary": "Student recruitment for BINUS University's marketing team, and my first real dataset: the lead pipeline.",
       "points": [
-        "Managed, qualified, and followed up on prospective student leads in Excel and Salesforce.",
-        "Cleaned and maintained the lead database to keep records accurate and usable.",
-        "Presented admission pathways and programs to senior high school students."
+        "Managed and cleaned prospective student lead data in Excel and Salesforce.",
+        "Presented BINUS programs and admission paths to senior high school students."
       ],
       "short": "Education Counselor",
       "dataLean": 0.44
@@ -85,7 +85,7 @@
   "education": [
     {
       "school": "Pradita University",
-      "degree": "Master of Technology, Digital Enterprise Architecture",
+      "degree": "Master of Information Technology, Digital Enterprise Architecture",
       "start": "2026-09",
       "end": "2027-08",
       "note": "In progress"
@@ -140,6 +140,16 @@
       "kind": "Certificate"
     },
     {
+      "title": "Business Analytics with Excel: Elementary to Advanced",
+      "detail": "Course",
+      "kind": "Certificate"
+    },
+    {
+      "title": "IIBA Entry Certificate in Business Analysis (ECBA) Exam Prep",
+      "detail": "Course",
+      "kind": "Certificate"
+    },
+    {
       "title": "Mendix Rapid Developer",
       "detail": "Mendix",
       "kind": "Certificate"
@@ -159,17 +169,21 @@
     {
       "group": "Analysis",
       "items": [
-        "Excel",
+        "Excel and Power Query",
+        "Power BI",
+        "SQL",
+        "Forecasting and variance analysis",
         "Cash flow projection",
-        "Feasibility studies",
-        "Variance analysis"
+        "Feasibility studies"
       ]
     },
     {
       "group": "Systems",
       "items": [
-        "Business requirements",
-        "Process mapping",
+        "Requirements (BRD/FRD)",
+        "Current vs future-state process mapping",
+        "Gap analysis",
+        "UML diagrams",
         "Salesforce",
         "Mendix"
       ]
