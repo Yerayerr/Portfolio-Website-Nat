@@ -4,7 +4,11 @@ import experience from '../data/experience.json';
 const month = (s: string) => new Date(`${s.length === 4 ? `${s}-01` : s}-01`);
 const fmt = (s: string) =>
   s ? month(s).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : 'Present';
-const roles = [...experience.roles].sort((a, b) => month(b.start).getTime() - month(a.start).getTime());
+const isVolunteer = (r: (typeof experience.roles)[number]) => 'volunteer' in r && r.volunteer === true;
+const byNewest = (a: { start: string }, b: { start: string }) => month(b.start).getTime() - month(a.start).getTime();
+// Work experience only; volunteering roles get their own block under Recognition.
+const roles = experience.roles.filter((r) => !isVolunteer(r)).sort(byNewest);
+const volunteering = experience.roles.filter(isVolunteer).sort(byNewest);
 const kinds = ['All', ...new Set(experience.recognition.map((r) => r.kind))];
 ---
 
@@ -105,6 +109,33 @@ const kinds = ['All', ...new Set(experience.recognition.map((r) => r.kind))];
           ))
         }
       </ul>
+      {volunteering.length > 0 && (
+        <div class="volunteer">
+          <h3>Volunteering</h3>
+          <ul class="ledger">
+            {volunteering.map((v) => (
+              <li class="volunteer-item">
+                <p class="when">
+                  <time datetime={v.start}>{fmt(v.start)}</time> to {v.end ? <time datetime={v.end}>{fmt(v.end)}</time> : 'Present'}
+                </p>
+                <p class="volunteer-title">{v.title}</p>
+                <p class="org">
+                  {v.org}, {v.place}
+                </p>
+                <p class="role-summary">{v.summary}</p>
+                <details>
+                  <summary>What I did</summary>
+                  <ul class="points">
+                    {v.points.map((pt) => (
+                      <li>{pt}</li>
+                    ))}
+                  </ul>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   </div>
 </section>
@@ -290,6 +321,19 @@ const kinds = ['All', ...new Set(experience.recognition.map((r) => r.kind))];
     gap: 1.5rem;
     padding: 0.8rem 0;
     border-bottom: 1px solid var(--line);
+  }
+  .volunteer {
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+  .ledger li.volunteer-item {
+    display: block;
+    padding: 1rem 0 1.25rem;
+  }
+  .volunteer-title {
+    font-family: var(--serif);
+    font-size: var(--step-1);
+    line-height: 1.3;
+    margin-top: 0.2rem;
   }
   .ledger-detail {
     color: var(--text-soft);
