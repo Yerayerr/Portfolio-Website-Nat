@@ -1,6 +1,9 @@
 ---
 import about from '../data/about.json';
 import profile from '../data/profile.json';
+
+// A Spotify track link turns on the real player; any other link stays a plain "Listen" button.
+const trackId = about.song.link?.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/([A-Za-z0-9]+)/)?.[1];
 ---
 
 <section id="about" class="section about" aria-labelledby="about-title">
@@ -47,7 +50,7 @@ import profile from '../data/profile.json';
       </div>
 
       <!-- Now playing -->
-      <div class="tile tile--song" data-song>
+      <div class="tile tile--song" data-song data-track={trackId}>
         <p class="song-note">{about.song.note}</p>
         <div class="song-cover" aria-hidden="true">
           {about.song.cover ? <img src={about.song.cover} alt="" /> : <span class="eq"><i></i><i></i><i></i><i></i><i></i></span>}
@@ -56,17 +59,22 @@ import profile from '../data/profile.json';
           <p class="song-title">{about.song.title}</p>
           <p class="song-artist">{about.song.artist}</p>
         </div>
-        <div class="progress" aria-hidden="true"><span></span></div>
+        <div class="progress" aria-hidden="true"><span data-progress></span></div>
         <div class="controls">
           <button type="button" class="ctl" data-like aria-pressed="false" aria-label="Like this song">
             <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" /></svg>
           </button>
-          <button type="button" class="ctl ctl--play" data-play aria-pressed="false" aria-label="Play animation">
+          <button type="button" class="ctl ctl--play" data-play aria-pressed="false" aria-label={trackId ? 'Play song' : 'Play animation'}>
             <svg class="i-play" viewBox="0 0 24 24" width="22" height="22"><path d="M8 5v14l11-7Z" /></svg>
             <svg class="i-pause" viewBox="0 0 24 24" width="22" height="22"><path d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg>
           </button>
-          <a class="ctl ctl--link" href={about.song.link} target="_blank" rel="noopener">Listen on Spotify</a>
+          {!trackId && <a class="ctl ctl--link" href={about.song.link} target="_blank" rel="noopener">Listen on Spotify</a>}
         </div>
+        {trackId && (
+          <div class="player" data-player>
+            <div></div>
+          </div>
+        )}
       </div>
 
       <!-- Now -->
@@ -132,15 +140,78 @@ import profile from '../data/profile.json';
     });
   });
 
-  // Song card
+  // Song card. With a Spotify track, the play button drives Spotify's official embed
+  // (a 30-second preview for visitors who aren't logged in to Spotify, the full song for those who are).
+  type SpotifyController = {
+    togglePlay: () => void;
+    addListener: (event: string, cb: (e: { data: { isPaused: boolean; position: number; duration: number } }) => void) => void;
+  };
+  type SpotifyIFrameAPI = {
+    createController: (el: Element, opts: { uri: string; width: string; height: number }, cb: (c: SpotifyController) => void) => void;
+  };
+
   document.querySelectorAll<HTMLElement>('[data-song]').forEach((card) => {
     const play = card.querySelector<HTMLButtonElement>('[data-play]')!;
     const like = card.querySelector<HTMLButtonElement>('[data-like]')!;
-    play.addEventListener('click', () => {
-      const on = play.getAttribute('aria-pressed') !== 'true';
+    const bar = card.querySelector<HTMLElement>('[data-progress]');
+    const host = card.querySelector<HTMLElement>('[data-player]');
+    const track = card.dataset.track;
+    const word = track ? 'song' : 'animation';
+
+    const setPlaying = (on: boolean) => {
       play.setAttribute('aria-pressed', String(on));
-      play.setAttribute('aria-label', on ? 'Pause animation' : 'Play animation');
+      play.setAttribute('aria-label', `${on ? 'Pause' : 'Play'} ${word}`);
       card.classList.toggle('is-playing', on);
+    };
+
+    let controller: SpotifyController | null = null;
+    let wantsPlay = false;
+
+    if (track && host) {
+      const load = () => {
+        (window as unknown as { onSpotifyIframeApiReady: (api: SpotifyIFrameAPI) => void }).onSpotifyIframeApiReady = (api) => {
+          api.createController(host.firstElementChild!, { uri: `spotify:track:${track}`, width: '100%', height: 80 }, (c) => {
+            c.addListener('ready', () => {
+              controller = c;
+              card.classList.add('has-player');
+              if (wantsPlay) c.togglePlay();
+            });
+            c.addListener('playback_update', (e) => {
+              const { isPaused, position, duration } = e.data;
+              setPlaying(!isPaused);
+              if (bar && duration) bar.style.width = `${Math.min(100, (position / duration) * 100)}%`;
+            });
+          });
+        };
+        const s = document.createElement('script');
+        s.src = 'https://open.spotify.com/embed/iframe-api/v1';
+        s.async = true;
+        document.body.appendChild(s);
+      };
+      // Only fetch Spotify's player when the card is about to scroll into view.
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            io.disconnect();
+            load();
+          }
+        }, { rootMargin: '400px' });
+        io.observe(card);
+      } else {
+        load();
+      }
+    }
+
+    play.addEventListener('click', () => {
+      if (controller) {
+        controller.togglePlay();
+      } else if (track) {
+        // Player still loading: start as soon as it is ready.
+        wantsPlay = !wantsPlay;
+        setPlaying(wantsPlay);
+      } else {
+        setPlaying(play.getAttribute('aria-pressed') !== 'true');
+      }
     });
     like.addEventListener('click', () => {
       like.setAttribute('aria-pressed', String(like.getAttribute('aria-pressed') !== 'true'));
@@ -344,8 +415,23 @@ import profile from '../data/profile.json';
     background: var(--bone);
     transform: translateY(-50%);
   }
-  .is-playing .progress span {
+  .is-playing:not(.has-player) .progress span {
     animation: progress 24s linear infinite;
+  }
+  .has-player .progress span {
+    width: 0;
+    transition: width 0.5s linear;
+  }
+  .player {
+    min-height: 80px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgb(251 244 232 / 0.12);
+  }
+  .player :global(iframe) {
+    display: block;
+    border: 0;
+    border-radius: 12px;
   }
   @keyframes progress {
     from { width: 38%; }

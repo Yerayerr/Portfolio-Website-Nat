@@ -154,7 +154,7 @@ content:
           - { name: title, label: Song, type: string }
           - { name: artist, label: Artist, type: string }
           - { name: note, label: Label, type: string }
-          - { name: link, label: Spotify link, type: string }
+          - { name: link, label: Spotify link, type: string, description: "Paste a Spotify track link (open.spotify.com/track/...) and the card plays it." }
           - { name: cover, label: Album cover, type: image }
       - name: now
         label: Right now

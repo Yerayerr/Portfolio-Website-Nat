@@ -26,12 +26,21 @@
     "title": "UP!",
     "artist": "Forrest Frank, Connor Price",
     "note": "Currently on repeat",
-    "link": "https://open.spotify.com/search/UP!%20Forrest%20Frank%20Connor%20Price",
+    "link": "https://open.spotify.com/track/50utqknCBo0N3QAQbXIPKV",
     "cover": ""
   },
   "now": [
-    { "label": "Working on", "value": "Leasing analysis at Summarecon" },
-    { "label": "Studying", "value": "Digital Enterprise Architecture" },
-    { "label": "Based in", "value": "East Jakarta" }
+    {
+      "label": "Working on",
+      "value": "Leasing analysis at Summarecon"
+    },
+    {
+      "label": "Studying",
+      "value": "Digital Enterprise Architecture"
+    },
+    {
+      "label": "Based in",
+      "value": "East Jakarta"
+    }
   ]
 }
