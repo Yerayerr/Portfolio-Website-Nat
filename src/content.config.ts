@@ -20,6 +20,13 @@ const projects = defineCollection({
     coverPosition: z.string().optional(),
     link: z.string().optional(),
     linkLabel: z.string().optional(),
+    linkNote: z.string().optional(),
+    video: z.string().optional(),
+    videoPoster: z.string().optional(),
+    videoCaption: z.string().optional(),
+    gallery: z
+      .array(z.object({ src: z.string(), caption: z.string().optional(), wide: z.boolean().default(false) }))
+      .default([]),
     featured: z.boolean().default(false),
     draft: z.boolean().default(false),
   }),

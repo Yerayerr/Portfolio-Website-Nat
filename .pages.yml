@@ -49,6 +49,23 @@ content:
         description: "Optional. Which part of a wide image to keep in the arch, e.g. '78% center' to favour the right side."
       - { name: link, label: External link, type: string, description: "Optional: dashboard, repo, or slides." }
       - { name: linkLabel, label: Link button text, type: string, description: "Optional. Defaults to 'View the project'." }
+      - { name: linkNote, label: Note under the link, type: string, description: "Optional, e.g. 'Sign-in required' or why there is no public link." }
+      - name: video
+        label: Promo video
+        type: file
+        description: "Optional. An .mp4 (H.264) under about 10 MB plays best on phones."
+        options: { extensions: [mp4, webm] }
+      - { name: videoPoster, label: Video poster image, type: image, description: Optional still shown before the video plays. }
+      - { name: videoCaption, label: Video caption, type: string }
+      - name: gallery
+        label: Screenshots
+        type: object
+        list: true
+        description: Shown as a gallery under the case study. Click a screenshot to view it full size.
+        fields:
+          - { name: src, label: Image, type: image, required: true }
+          - { name: caption, label: Caption, type: string }
+          - { name: wide, label: Full width, type: boolean, default: false }
       - name: featured
         label: Feature on the homepage
         type: boolean

@@ -35,6 +35,7 @@ const fmt = (date: Date) => String(date.getFullYear());
             {d.outcome && <div class="wide"><dt>Outcome</dt><dd>{d.outcome}</dd></div>}
           </dl>
           {d.link && <a class="btn" href={d.link} target="_blank" rel="noopener">{d.linkLabel ?? 'View the project'}</a>}
+          {d.linkNote && <p class="link-note">{d.linkNote}</p>}
         </div>
         <div class="head-cover">
           <CoverArt seed={d.title} src={d.cover} position={d.coverPosition} alt={d.cover ? `${d.title} cover` : ''} />
@@ -42,9 +43,43 @@ const fmt = (date: Date) => String(date.getFullYear());
       </div>
     </header>
 
+    {d.video && (
+      <figure class="container film">
+        <video controls playsinline preload="none" poster={d.videoPoster} aria-label={`${d.title} walkthrough video`}>
+          <source src={d.video} type={d.video.endsWith('.webm') ? 'video/webm' : 'video/mp4'} />
+        </video>
+        {d.videoCaption && <figcaption>{d.videoCaption}</figcaption>}
+      </figure>
+    )}
+
     <div class="container prose">
       <Content />
     </div>
+
+    {d.gallery.length > 0 && (
+      <section class="container gallery" aria-label="Screenshots">
+        <h2>Screenshots</h2>
+        <ul>
+          {d.gallery.map((g, i) => (
+            <li class:list={[{ wide: g.wide }]}>
+              <button type="button" class="shot" data-i={i} aria-label={`View larger: ${g.caption ?? `screenshot ${i + 1}`}`}>
+                <img src={g.src} alt={g.caption ?? `${d.title} screenshot ${i + 1}`} loading="lazy" decoding="async" />
+              </button>
+              {g.caption && <p>{g.caption}</p>}
+            </li>
+          ))}
+        </ul>
+        <dialog class="lightbox" aria-label="Screenshot">
+          <img alt="" />
+          <p class="lb-cap"></p>
+          <div class="lb-nav">
+            <button type="button" class="lb-prev" aria-label="Previous screenshot">‹</button>
+            <button type="button" class="lb-close" aria-label="Close">Close</button>
+            <button type="button" class="lb-next" aria-label="Next screenshot">›</button>
+          </div>
+        </dialog>
+      </section>
+    )}
 
     {next && next.id !== project.id && (
       <nav class="container next" aria-label="Next project">
@@ -57,6 +92,32 @@ const fmt = (date: Date) => String(date.getFullYear());
   </article>
   <Contact />
 </Base>
+
+<script>
+  const box = document.querySelector<HTMLDialogElement>('.lightbox');
+  if (box) {
+    const shots = [...document.querySelectorAll<HTMLButtonElement>('.gallery .shot')];
+    const img = box.querySelector('img')!;
+    const cap = box.querySelector<HTMLElement>('.lb-cap')!;
+    let at = 0;
+    const show = (i: number) => {
+      at = (i + shots.length) % shots.length;
+      const src = shots[at].querySelector('img')!;
+      img.src = src.src;
+      img.alt = src.alt;
+      cap.textContent = shots[at].parentElement?.querySelector('p')?.textContent ?? '';
+    };
+    shots.forEach((b, i) => b.addEventListener('click', () => { show(i); box.showModal(); }));
+    box.querySelector('.lb-prev')!.addEventListener('click', () => show(at - 1));
+    box.querySelector('.lb-next')!.addEventListener('click', () => show(at + 1));
+    box.querySelector('.lb-close')!.addEventListener('click', () => box.close());
+    box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(at - 1);
+      if (e.key === 'ArrowRight') show(at + 1);
+    });
+  }
+</script>
 
 <style>
   .case {
@@ -110,6 +171,108 @@ const fmt = (date: Date) => String(date.getFullYear());
   }
   .facts dd {
     margin: 0;
+  }
+  .link-note {
+    font-size: 0.85rem;
+    color: var(--text-soft);
+    margin-top: -0.5rem;
+    max-width: 30rem;
+  }
+  .film {
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+    margin-bottom: 0;
+  }
+  .film video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background: var(--surface-2);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line);
+    box-shadow: 0 24px 60px -32px rgb(61 71 32 / 0.45);
+  }
+  .film figcaption,
+  .gallery li p {
+    font-size: 0.88rem;
+    color: var(--text-soft);
+    margin-top: 0.6rem;
+  }
+  .gallery {
+    padding-bottom: clamp(3rem, 6vw, 4.5rem);
+  }
+  .gallery h2 {
+    font-size: var(--step-3);
+    margin-bottom: 1.25rem;
+  }
+  .gallery ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.25rem, 3vw, 2rem);
+  }
+  .gallery li.wide {
+    grid-column: 1 / -1;
+  }
+  .shot {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--surface);
+    cursor: zoom-in;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .shot:hover,
+  .shot:focus-visible {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 40px -24px rgb(61 71 32 / 0.5);
+  }
+  .shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .lightbox {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    max-width: min(96vw, 1600px);
+    max-height: 96vh;
+  }
+  .lightbox::backdrop {
+    background: rgb(30 34 16 / 0.82);
+  }
+  .lightbox img {
+    display: block;
+    max-width: 100%;
+    max-height: 82vh;
+    margin: 0 auto;
+    border-radius: var(--radius-md);
+  }
+  .lb-cap {
+    color: var(--bone);
+    text-align: center;
+    margin: 0.75rem 0 0;
+    font-size: 0.9rem;
+  }
+  .lb-nav {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+  .lb-nav button {
+    background: var(--bone);
+    color: var(--noir);
+    border: 0;
+    border-radius: 999px;
+    padding: 0.45rem 1.1rem;
+    font: inherit;
+    cursor: pointer;
   }
   .head-cover {
     max-width: 320px;
@@ -187,6 +350,9 @@ const fmt = (date: Date) => String(date.getFullYear());
     font-size: var(--step-3);
   }
   @media (max-width: 760px) {
+    .gallery ul {
+      grid-template-columns: 1fr;
+    }
     .head-grid {
       grid-template-columns: 1fr;
     }
