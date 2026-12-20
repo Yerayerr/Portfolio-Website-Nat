@@ -33,29 +33,34 @@ li b{color:#2e3518;font-weight:640}
 .files div{background:#fffaf2;border:1.5px solid rgba(92,105,57,.22);border-radius:18px;padding:22px 18px;font-size:23px;line-height:1.3;color:#3d4720;font-weight:560}
 .files div small{display:block;font-weight:400;color:#565d35;font-size:19px;margin-top:8px}
 .join{text-align:center;font-size:44px;color:#97a172;margin:18px 0}
-.one{background:#47522b;color:#fbf4e8;border-radius:22px;padding:28px 32px;font-family:'NR';font-size:42px;text-align:center}
+.one{background:linear-gradient(180deg,#e6e6bd,#cfd09f);color:#3d4720;border:1.5px solid rgba(61,71,32,.18);border-radius:22px;padding:28px 32px;font-family:'NR';font-size:42px;text-align:center}
 .ba{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:56px}
 .ba>div{border-radius:24px;padding:30px 30px 34px}
 .ba .b4{background:#fffaf2;border:1.5px solid rgba(92,105,57,.22)}
-.ba .af{background:#47522b;color:#fbf4e8}
+.ba .af{background:linear-gradient(180deg,#e6e6bd,#cfd09f);color:#3d4720;border:1.5px solid rgba(61,71,32,.18)}
 .ba h4{font-size:21px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:#5c6939}
-.ba .af h4{color:#dbd9af}
+.ba .af h4{color:#5c6939}
 .ba li{padding-left:6px}.ba li:before{display:none}.ba li::marker{color:#97a172;font-weight:600}
 .ba ol{margin-top:18px;padding-left:30px;display:grid;gap:12px;font-size:25px;line-height:1.3;color:#3f4626}
 .ba .af p{font-family:'NR';font-size:44px;line-height:1.1;margin-top:20px}
-.ba .af small{display:block;font-size:22px;margin-top:16px;color:rgba(251,244,232,.8);line-height:1.4}
-.dark .shot{border-color:rgba(251,244,232,.25);box-shadow:0 40px 80px -40px rgba(0,0,0,.6)}
+.ba .af small{display:block;font-size:22px;margin-top:16px;color:#4b5428;line-height:1.4}
+.dark .shot{border-color:rgba(61,71,32,.25);box-shadow:0 40px 80px -40px rgba(61,71,32,.7)}
 
 .ft{position:absolute;left:88px;right:88px;bottom:52px;display:flex;justify-content:space-between;font-size:20px;color:#565d35;border-top:1.5px solid rgba(92,105,57,.2);padding-top:22px}
-.dark{background:#47522b;color:#fbf4e8}
-.dark h1,.dark h2{color:#fbf4e8}.dark .k{color:#dbd9af}.dark .k i{background:#abba7e;color:#2e3518}
-.dark p.lead,.dark li{color:rgba(251,244,232,.88)}.dark li b{color:#fbf4e8}.dark li:before{background:#abba7e}
-.dark .ft{color:rgba(251,244,232,.7);border-color:rgba(251,244,232,.2)}
-.glow{position:absolute;inset:0;background:radial-gradient(70% 45% at 50% 108%,rgba(171,186,126,.55),transparent 70%);pointer-events:none}
-.arch{position:absolute;right:88px;bottom:150px;width:470px;height:560px;border-radius:999px 999px 26px 26px;overflow:hidden;border:8px solid #dbd9af;background:#dbd9af}
+.dark{background:linear-gradient(180deg,#e6e6bd 0%,#dbd9af 50%,#cfd09f 100%);color:#3d4720}
+.dark .k,.dark h1,.dark h2,.dark p,.dark ul,.dark .tags,.dark .cta,.dark .shot{position:relative;z-index:2}
+.dark h1,.dark h2{color:#3d4720}.dark .k{color:#5c6939}.dark .k i{background:#3d4720;color:#fffaf2}
+.dark p.lead,.dark li{color:rgba(61,71,32,.9)}.dark li b{color:#2e3518}.dark li:before{background:#66723f}
+.dark .ft{color:#fffaf2;border-color:rgba(255,250,242,.35);z-index:3}
+.dark .rays{position:absolute;inset:0;z-index:0;background:repeating-conic-gradient(from 0deg at 84% 6%,rgba(255,250,242,.55) 0deg .5deg,transparent .5deg 5.5deg);-webkit-mask-image:radial-gradient(75% 60% at 84% 6%,#000 0%,transparent 75%)}
+.dark .sun{position:absolute;inset:0;z-index:0;background:radial-gradient(42% 30% at 84% 6%,rgba(255,250,242,.8),transparent 70%)}
+.dark .hill{position:absolute;left:0;right:0;bottom:0;z-index:1}
+.dark .note2{font-size:21px;color:#4b5428;line-height:1.45;margin-top:22px}
+.glow{display:none}
+.arch{position:absolute!important;z-index:2;right:88px;bottom:190px;width:470px;height:560px;border-radius:999px 999px 26px 26px;overflow:hidden;border:8px solid #fffaf2;background:#fffaf2;box-shadow:0 40px 80px -40px rgba(61,71,32,.55)}
 .arch img{width:100%;height:100%;object-fit:cover}
 .tags{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px;max-width:420px}
-.tags span{font-size:21px;border:1.5px solid rgba(251,244,232,.35);border-radius:99px;padding:8px 18px;color:#fbf4e8}
+.tags span{font-size:21px;border:1.5px solid rgba(61,71,32,.35);border-radius:99px;padding:8px 18px;color:#3d4720;background:rgba(255,250,242,.45)}
 .light .tags span{border-color:rgba(92,105,57,.35);color:#3d4720}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:40px}
 .row .shot{margin-top:0}
@@ -67,15 +72,15 @@ li b{color:#2e3518;font-weight:640}
 .flow .ar{text-align:center;font-size:40px;color:#97a172}
 .note{margin-top:auto;margin-bottom:130px;font-size:22px;line-height:1.45;color:#565d35;background:#dbd9af55;border-left:5px solid #97a172;padding:18px 24px;border-radius:0 14px 14px 0}
 .big{font-family:'NR';font-size:56px;line-height:1.12;color:#3d4720;margin-top:40px;max-width:900px}
-.cta{margin-top:44px;display:inline-flex;align-self:flex-start;background:#5c6939;color:#fbf4e8;font-size:26px;font-weight:600;border-radius:99px;padding:20px 34px}
-.dark .cta{background:#fbf4e8;color:#47522b}
+.cta{margin-top:44px;display:inline-flex;align-self:flex-start;background:#3d4720;color:#fbf4e8;font-size:26px;font-weight:600;border-radius:99px;padding:20px 34px}
+.dark .cta{background:#3d4720;color:#fffaf2}
 `;
 const foot = (i, n, dark) => `<div class="ft"><span>Natasha Vania Sugijantono</span><span>${i} / ${n}</span></div>`;
 
 function deck(slides) { const n = slides.length; return `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body>${slides.map((s, i) => s.replace('%FT%', foot(i + 1, n))).join('')}</body></html>`; }
 
 const villaggio = deck([
-`<section class="s dark"><div class="glow"></div>
+`<section class="s dark"><div class="sun"></div><div class="rays"></div><svg class="hill" width="1080" height="300" viewBox="0 0 1080 300"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#abba7e" stop-opacity=".6"/><stop offset=".6" stop-color="#97a172" stop-opacity=".92"/><stop offset="1" stop-color="#66723f"/></linearGradient></defs><path d="M0 150 C60 115 95 95 140 108 C190 122 205 160 260 162 C420 158 560 140 690 122 C730 116 745 92 790 88 C860 80 900 66 960 60 L1080 56 L1080 300 L0 300Z" fill="url(#hg)"/><path d="M0 150 C60 115 95 95 140 108 C190 122 205 160 260 162 C420 158 560 140 690 122 C730 116 745 92 790 88 C860 80 900 66 960 60" fill="none" stroke="#3d4720" stroke-width="3"/><path d="M960 60 L1080 56" fill="none" stroke="#3d4720" stroke-width="3" stroke-dasharray="9 8"/><g fill="#fffaf2" stroke="#3d4720" stroke-width="3"><circle cx="140" cy="108" r="7"/><circle cx="260" cy="162" r="7"/><circle cx="690" cy="122" r="7"/><circle cx="790" cy="88" r="7"/></g><circle cx="960" cy="60" r="11" fill="#3d4720"/></svg>
   <div class="k">Project <i>Dashboard</i></div>
   <h1>Villaggio<br>leasing<br>dashboard</h1>
   <p class="lead" style="max-width:420px;font-size:29px">One view of a whole outlet mall: occupancy, rent, sales and every lease that needs attention.</p>
@@ -116,22 +121,22 @@ const villaggio = deck([
   <div class="row" style="margin-top:26px"><div><div class="shot"><img src="${V}06-tenants.webp"></div><p class="cap">Filterable tenant table</p></div><div><div class="shot"><img src="${V}07-relief.webp"></div><p class="cap">Relief and special terms</p></div></div>
   <p class="lead" style="font-size:25px;margin-top:22px">Plus rent changes, a "what changed" view between uploads, and English / Bahasa Indonesia.</p>
   %FT%</section>`,
-`<section class="s dark"><div class="glow"></div>
+`<section class="s dark"><div class="sun"></div><div class="rays"></div><svg class="hill" width="1080" height="300" viewBox="0 0 1080 300"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#abba7e" stop-opacity=".6"/><stop offset=".6" stop-color="#97a172" stop-opacity=".92"/><stop offset="1" stop-color="#66723f"/></linearGradient></defs><path d="M0 150 C60 115 95 95 140 108 C190 122 205 160 260 162 C420 158 560 140 690 122 C730 116 745 92 790 88 C860 80 900 66 960 60 L1080 56 L1080 300 L0 300Z" fill="url(#hg)"/><path d="M0 150 C60 115 95 95 140 108 C190 122 205 160 260 162 C420 158 560 140 690 122 C730 116 745 92 790 88 C860 80 900 66 960 60" fill="none" stroke="#3d4720" stroke-width="3"/><path d="M960 60 L1080 56" fill="none" stroke="#3d4720" stroke-width="3" stroke-dasharray="9 8"/><g fill="#fffaf2" stroke="#3d4720" stroke-width="3"><circle cx="140" cy="108" r="7"/><circle cx="260" cy="162" r="7"/><circle cx="690" cy="122" r="7"/><circle cx="790" cy="88" r="7"/></g><circle cx="960" cy="60" r="11" fill="#3d4720"/></svg>
   <div class="k">Result</div>
-  <p class="big" style="color:#fbf4e8">The weekly update becomes an upload instead of an afternoon of cross-checking.</p>
+  <p class="big">The weekly update becomes an upload instead of an afternoon of cross-checking.</p>
   <ul>
     <li>Lease expiries and rent steps surface <b>before</b> they're due</li>
     <li>Occupancy, sales and space read <b>side by side</b></li>
     <li>Designed, analysed and built end to end by me</li>
   </ul>
   <div class="cta">Full case study + video: natasha-vania.vercel.app</div>
-  <p style="margin-top:22px;font-size:21px;color:rgba(251,244,232,.7);line-height:1.45">Tenant names and figures shown are anonymised and scaled. The layout and features are real.</p>
+  <p class="note2">Tenant names and figures shown are anonymised and scaled. The layout and features are real.</p>
   <div class="shot bleed crop" style="--h:330px;margin-top:40px"><img src="${V}08-rent-changes.webp"></div>
   %FT%</section>`,
 ]);
 
 const weekly = deck([
-`<section class="s dark"><div class="glow"></div>
+`<section class="s dark"><div class="sun"></div><div class="rays"></div><svg class="hill" width="1080" height="300" viewBox="0 0 1080 300"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#abba7e" stop-opacity=".6"/><stop offset=".6" stop-color="#97a172" stop-opacity=".92"/><stop offset="1" stop-color="#66723f"/></linearGradient></defs><path d="M0 150 C60 115 95 95 140 108 C190 122 205 160 260 162 C420 158 560 140 690 122 C730 116 745 92 790 88 C860 80 900 66 960 60 L1080 56 L1080 300 L0 300Z" fill="url(#hg)"/><path d="M0 150 C60 115 95 95 140 108 C190 122 205 160 260 162 C420 158 560 140 690 122 C730 116 745 92 790 88 C860 80 900 66 960 60" fill="none" stroke="#3d4720" stroke-width="3"/><path d="M960 60 L1080 56" fill="none" stroke="#3d4720" stroke-width="3" stroke-dasharray="9 8"/><g fill="#fffaf2" stroke="#3d4720" stroke-width="3"><circle cx="140" cy="108" r="7"/><circle cx="260" cy="162" r="7"/><circle cx="690" cy="122" r="7"/><circle cx="790" cy="88" r="7"/></g><circle cx="960" cy="60" r="11" fill="#3d4720"/></svg>
   <div class="k">Project <i>Automation</i></div>
   <h1>Weekly<br>report<br>automation</h1>
   <p class="lead" style="max-width:420px;font-size:29px">My Notion task tracker, turned into the Monday report deck automatically.</p>
@@ -167,16 +172,16 @@ const weekly = deck([
   </ul>
   <div class="shot bleed"><img src="${W}06-edit-dialog.webp"></div>
   %FT%</section>`,
-`<section class="s dark"><div class="glow"></div>
+`<section class="s dark"><div class="sun"></div><div class="rays"></div><svg class="hill" width="1080" height="300" viewBox="0 0 1080 300"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#abba7e" stop-opacity=".6"/><stop offset=".6" stop-color="#97a172" stop-opacity=".92"/><stop offset="1" stop-color="#66723f"/></linearGradient></defs><path d="M0 150 C60 115 95 95 140 108 C190 122 205 160 260 162 C420 158 560 140 690 122 C730 116 745 92 790 88 C860 80 900 66 960 60 L1080 56 L1080 300 L0 300Z" fill="url(#hg)"/><path d="M0 150 C60 115 95 95 140 108 C190 122 205 160 260 162 C420 158 560 140 690 122 C730 116 745 92 790 88 C860 80 900 66 960 60" fill="none" stroke="#3d4720" stroke-width="3"/><path d="M960 60 L1080 56" fill="none" stroke="#3d4720" stroke-width="3" stroke-dasharray="9 8"/><g fill="#fffaf2" stroke="#3d4720" stroke-width="3"><circle cx="140" cy="108" r="7"/><circle cx="260" cy="162" r="7"/><circle cx="690" cy="122" r="7"/><circle cx="790" cy="88" r="7"/></g><circle cx="960" cy="60" r="11" fill="#3d4720"/></svg>
   <div class="k">Result</div>
-  <p class="big" style="color:#fbf4e8">Building the weekly report went from a manual chore to opening a page.</p>
+  <p class="big">Building the weekly report went from a manual chore to opening a page.</p>
   <ul>
     <li>Dates and sections are <b>always right</b></li>
     <li>Edits saved online, and the app is <b>password-protected</b></li>
     <li>The time saved goes into the meeting itself</li>
   </ul>
   <div class="cta">Full case study + video: natasha-vania.vercel.app</div>
-  <p style="margin-top:22px;font-size:21px;color:rgba(251,244,232,.7);line-height:1.45">Tasks shown are sample data. Design, build and deployment by me.</p>
+  <p class="note2">Tasks shown are sample data. Design, build and deployment by me.</p>
   <div class="shot bleed crop" style="--h:360px;margin-top:40px"><img src="${W}01-overview.webp"></div>
   %FT%</section>`,
 ]);
