@@ -27,6 +27,8 @@ const projects = defineCollection({
     gallery: z
       .array(z.object({ src: z.string(), caption: z.string().optional(), wide: z.boolean().default(false) }))
       .default([]),
+    // Which homepage lens a project shows under. A project can sit under both.
+    brains: z.array(z.enum(['analyst', 'designer'])).default(['analyst']),
     featured: z.boolean().default(false),
     draft: z.boolean().default(false),
   }),

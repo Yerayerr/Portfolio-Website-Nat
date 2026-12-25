@@ -15,6 +15,9 @@ cover: /uploads/projects/kantinconnect/1.png
 coverPosition: 78% center
 link: https://drive.google.com/drive/folders/1Fnygj0USYDA6TBT2ZFXe5fRT5-tWkixe?usp=drive_link
 linkLabel: Open project files
+brains:
+  - analyst
+  - designer
 featured: false
 draft: false
 ---

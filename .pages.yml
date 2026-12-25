@@ -66,8 +66,15 @@ content:
           - { name: src, label: Image, type: image, required: true }
           - { name: caption, label: Caption, type: string }
           - { name: wide, label: Full width, type: boolean, default: false }
+      - name: brains
+        label: Show under
+        type: select
+        list: true
+        description: Which homepage toggle this project appears under. Pick one or both.
+        options:
+          values: [analyst, designer]
       - name: featured
-        label: Feature on the homepage
+        label: Default project for the analyst view
         type: boolean
         default: false
       - name: draft
@@ -163,6 +170,9 @@ content:
           - { name: label, label: Button label, type: string }
           - { name: question, label: Question, type: string }
           - { name: body, label: Text, type: text }
+      - { name: portrait, label: Portrait, type: image }
+      - { name: portraitAlt, label: Portrait description, type: string, description: Describes the photo for screen readers. }
+      - { name: bio, label: About me paragraphs, type: text, list: true }
       - { name: facts, label: Fun facts, type: string, list: true }
       - name: song
         label: Currently on repeat
@@ -180,6 +190,14 @@ content:
         fields:
           - { name: label, label: Label, type: string }
           - { name: value, label: Value, type: string }
+      - name: steps
+        label: How I work
+        type: object
+        list: true
+        fields:
+          - { name: name, label: Step, type: string }
+          - { name: text, label: Text, type: text }
+          - { name: example, label: Example question, type: string, description: "Optional. Use ____ for blanks." }
 
   - name: not-me
     label: What I am not

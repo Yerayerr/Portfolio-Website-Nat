@@ -15,6 +15,8 @@ cover: /uploads/projects/ecoagent/1.png
 coverPosition: 78% center
 link: https://drive.google.com/file/d/13J9h4QIMNSOPUANs9D2TaDSsY5hPWXOW/view?usp=sharing
 linkLabel: Open project files
+brains:
+  - designer
 featured: false
 draft: false
 ---

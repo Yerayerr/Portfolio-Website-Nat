@@ -13,6 +13,12 @@
       "body": "Then I check the numbers against reality: past projections against actuals, assumptions written down, and every chart able to answer one question."
     }
   ],
+  "portrait": "/uploads/about/portrait.webp",
+  "portraitAlt": "Natasha at a cafe table, beside a small sprig of pine and red berries",
+  "bio": [
+    "I grew up in a family of teachers, so curiosity came early, along with the knack for turning learning into something fun. I bring the same habits to the small details of my work.",
+    "My mother, who holds a master's in psychology, taught me to empathise with and care for people and nature alike. One day I want what I make to leave the environment and the communities around me a little better than I found them."
+  ],
   "facts": [
     "I studied biology in high school before trading cells for spreadsheets.",
     "My first real dataset was a CRM full of prospective university students. I cleaned it by hand.",
@@ -41,6 +47,29 @@
     {
       "label": "Based in",
       "value": "East Jakarta"
+    }
+  ],
+  "steps": [
+    {
+      "name": "Ask",
+      "text": "I start with the right questions: the details each stakeholder actually needs to see.",
+      "example": "Which data would best support ____ in deciding on ____?"
+    },
+    {
+      "name": "Gather and clean",
+      "text": "I collect data from stakeholders and departments, or go into the field for it myself, such as checking on competitors. Then I load and transform it into a shape the system can understand."
+    },
+    {
+      "name": "Analyze",
+      "text": "I visualise the clean data and dig for patterns, correlations, and variance. Then I keep asking why and how, pairing the numbers with the context behind them."
+    },
+    {
+      "name": "Show",
+      "text": "Different stakeholders get different dashboards. I tailor each one, and how I present it, to what that person needs to decide quickly."
+    },
+    {
+      "name": "Recommend",
+      "text": "I close with actionable next steps, and an honest read on how confident we are in each opportunity."
     }
   ]
 }

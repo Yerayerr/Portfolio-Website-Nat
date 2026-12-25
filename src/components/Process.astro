@@ -1,39 +1,53 @@
 ---
-// The analysis process, shown as a sequence. Edit the steps here.
-const stages = [
-  { name: 'Ask', text: 'Pin down the decision the numbers need to support.' },
-  { name: 'Gather and clean', text: 'Find the sources, then make them agree with each other.' },
-  { name: 'Analyze', text: 'Compare, project, and check the result against what actually happened.' },
-  { name: 'Show', text: 'One chart, one question. Designed for the person reading it.' },
-  { name: 'Recommend', text: 'Say what to do next, and how confident we are.' },
-];
+// How I work. The steps live in src/data/about.json (editable in the CMS under "About me").
+import about from '../data/about.json';
+
+type Step = { name: string; text: string; example?: string };
+const steps = about.steps as Step[];
+// "____" in an example question becomes a fill-in blank.
+const parts = (q: string) => q.split(/_{2,}/);
 ---
 
-<section id="process" class="stages" aria-labelledby="process-title">
-  <svg class="star" viewBox="0 0 32 32" aria-hidden="true">
-    <path d="M16 0 C17 11 21 15 32 16 C21 17 17 21 16 32 C15 21 11 17 0 16 C11 15 15 11 16 0 Z" />
-  </svg>
-  <h2 id="process-title">How I work</h2>
-  <ol>
-    {
-      stages.map((s) => (
-        <li>
-          <strong>{s.name}</strong>
-          <span>{s.text}</span>
-        </li>
-      ))
-    }
-  </ol>
+<section id="process" class="band process" aria-labelledby="process-title">
+  <div class="container">
+    <svg class="star" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M16 0 C17 11 21 15 32 16 C21 17 17 21 16 32 C15 21 11 17 0 16 C11 15 15 11 16 0 Z" />
+    </svg>
+    <h2 id="process-title">How I work</h2>
+    <p class="lede">Five steps, from the first question to the decision it supports.</p>
+    <ol>
+      {
+        steps.map((s, i) => (
+          <li>
+            <span class="num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <strong>{s.name}</strong>
+            <p>{s.text}</p>
+            {s.example && (
+              <p class="example">
+                “
+                {parts(s.example).map((bit, j, all) => (
+                  <>
+                    {bit}
+                    {j < all.length - 1 && <span class="blank" role="img" aria-label="blank" />}
+                  </>
+                ))}
+                ”
+              </p>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+  </div>
 </section>
 
 <style>
-  /* Stages, after the arch-and-star reference */
-  .stages {
-    position: relative;
+  /* Continues the About me band above: same colour, no top edge, rounded bottom. */
+  .band {
     margin: 0 var(--frame) calc(var(--frame) * 2);
-    padding: clamp(4.5rem, 9vw, 7rem) var(--gutter) clamp(3.5rem, 7vw, 5rem);
+    padding: clamp(2rem, 4vw, 3rem) 0 clamp(4rem, 8vw, 6rem);
     background: var(--surface-2);
-    border-radius: 50vw 50vw var(--radius-lg) var(--radius-lg) / clamp(10rem, 22vw, 20rem) clamp(10rem, 22vw, 20rem) var(--radius-lg) var(--radius-lg);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
     text-align: center;
   }
   .star {
@@ -42,33 +56,106 @@ const stages = [
     margin: 0 auto 1rem;
     fill: var(--bone);
   }
-  .stages h2 {
+  h2 {
     font-size: var(--step-4);
   }
-  .stages ol {
+  .lede {
+    margin: 0.75rem auto 0;
+    max-width: 34rem;
+    color: var(--text-soft);
+    font-size: var(--step-1);
+  }
+  ol {
     list-style: none;
     padding: 0;
-    margin: 2.5rem auto 0;
-    max-width: 30rem;
+    margin: clamp(2.5rem, 5vw, 3.5rem) 0 0;
     display: grid;
-    gap: 1.1rem;
-    counter-reset: stage;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1.25rem;
+    text-align: left;
+    position: relative;
   }
-  .stages li {
+  /* A thin path joining the step numbers */
+  ol::before {
+    content: '';
+    position: absolute;
+    top: 1.35rem;
+    left: 1.5rem;
+    right: 1.5rem;
+    height: 1.5px;
+    background: color-mix(in srgb, var(--kombu) 35%, transparent);
+  }
+  li {
+    position: relative;
     display: grid;
-    gap: 0.15rem;
-    counter-increment: stage;
+    gap: 0.6rem;
+    align-content: start;
   }
-  .stages strong {
+  .num {
+    display: grid;
+    place-items: center;
+    width: 2.7rem;
+    height: 2.7rem;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 0.4rem;
+  }
+  strong {
     font-family: var(--serif);
     font-weight: 450;
     font-size: var(--step-2);
+    line-height: 1.1;
   }
-  .stages strong::before {
-    content: counter(stage) '. ';
-    color: var(--accent);
-  }
-  .stages span {
+  li p {
     color: var(--text-soft);
+    font-size: 0.98rem;
+    line-height: 1.55;
+  }
+  li .example {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: var(--step-1);
+    line-height: 1.45;
+    color: var(--text);
+  }
+  .blank {
+    display: inline-block;
+    width: 3.2em;
+    height: 0.9em;
+    margin: 0 0.15em;
+    border-bottom: 1.5px solid currentColor;
+    vertical-align: baseline;
+  }
+
+  @media (max-width: 1020px) {
+    ol {
+      grid-template-columns: 1fr;
+      max-width: 38rem;
+      margin-inline: auto;
+      gap: 1.75rem;
+    }
+    ol::before {
+      top: 1.35rem;
+      bottom: 1.35rem;
+      left: 1.35rem;
+      right: auto;
+      width: 1.5px;
+      height: auto;
+    }
+    li {
+      grid-template-columns: 2.7rem minmax(0, 1fr);
+      column-gap: 1.1rem;
+    }
+    .num {
+      grid-row: span 3;
+      margin-bottom: 0;
+    }
+    li > :not(.num) {
+      grid-column: 2;
+    }
   }
 </style>

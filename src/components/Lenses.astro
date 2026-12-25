@@ -1,0 +1,490 @@
+---
+/**
+ * "Two ways of looking": the designer/analyst toggle and the work it led to.
+ * The toggle filters the project list; the "Selected work" card below shows
+ * whichever project is hovered (or focused). Touch screens keep the default.
+ */
+import { getCollection } from 'astro:content';
+import about from '../data/about.json';
+import profile from '../data/profile.json';
+import CoverArt from './CoverArt.astro';
+
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+
+const START = 'analyst';
+const lenses = about.lenses.map((l) => {
+  const list = projects.filter((p) => (p.data.brains as string[]).includes(l.id));
+  // The analyst view opens on the featured project; any other view opens on its newest project.
+  const first = (l.id === START && list.find((p) => p.data.featured)) || list[0];
+  return { ...l, count: list.length, first: first?.id ?? '' };
+});
+const start = lenses.find((l) => l.id === START) ?? lenses[0];
+const fmt = (d: Date) => String(d.getFullYear());
+---
+
+<section id="work" class="section lenses" aria-labelledby="work-title" data-lenses data-start={start.id}>
+  <div class="container">
+    <div class="section-head">
+      <h2 id="work-title">Two ways of looking</h2>
+      <p>{profile.intro}</p>
+    </div>
+
+    <div class="intro">
+      <div class="lens">
+        <div class="lens-switch" role="tablist" aria-label="Which side of my work to show">
+          {
+            lenses.map((l) => (
+              <button
+                type="button"
+                role="tab"
+                id={`lens-${l.id}`}
+                aria-controls={`lens-panel-${l.id}`}
+                aria-selected={l.id === start.id ? 'true' : 'false'}
+                tabindex={l.id === start.id ? 0 : -1}
+                data-lens={l.id}
+                data-first={l.first}
+              >
+                {l.label}
+              </button>
+            ))
+          }
+        </div>
+        {
+          lenses.map((l) => (
+            <div class="lens-panel" role="tabpanel" id={`lens-panel-${l.id}`} aria-labelledby={`lens-${l.id}`} hidden={l.id !== start.id}>
+              <p class="lens-q">{l.question}</p>
+              <p>{l.body}</p>
+              <p class="lens-count">
+                {l.count} {l.count === 1 ? 'project' : 'projects'} from this side
+              </p>
+            </div>
+          ))
+        }
+        <p class="lens-foot">I keep both switched on. Toggle to see the work each one led to.</p>
+      </div>
+
+      <div class="list">
+        <ul class="rows" aria-label="Projects">
+          {
+            projects.map((p) => (
+              <li data-brains={(p.data.brains as string[]).join(' ')} hidden={!(p.data.brains as string[]).includes(start.id)}>
+                <a class="row" href={`/work/${p.id}/`} data-project={p.id} aria-current={p.id === start.first ? 'true' : undefined}>
+                  <span class="year">{fmt(p.data.date)}</span>
+                  <span class="title">
+                    <strong>{p.data.title}</strong>
+                    <span class="cat">{p.data.category}</span>
+                  </span>
+                  <span class="go" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" width="14" height="14">
+                      <path d="M4 12 12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.6" />
+                    </svg>
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <a class="all" href="/work/">See all {projects.length} projects</a>
+      </div>
+    </div>
+
+    <div class="selected">
+      <div class="selected-head">
+        <h3 class="selected-title">Selected work</h3>
+        <p class="selected-hint" aria-hidden="true">Hover a project above to preview it here.</p>
+      </div>
+      <div class="stage">
+        {
+          projects.map((p) => (
+            <article class="feature" data-feature={p.id} data-active={p.id === start.first ? '' : undefined} aria-labelledby={`feature-${p.id}`}>
+              <a class="feature-cover" href={`/work/${p.id}/`} tabindex="-1" aria-hidden="true">
+                <CoverArt seed={p.data.title} src={p.data.cover} position={p.data.coverPosition} alt="" />
+              </a>
+              <div class="feature-body">
+                <p class="feature-meta">
+                  <span class="tag">{p.data.category}</span>
+                  <span>{fmt(p.data.date)}</span>
+                </p>
+                <h4 id={`feature-${p.id}`}>
+                  <a href={`/work/${p.id}/`}>{p.data.title}</a>
+                </h4>
+                <p class="feature-summary">{p.data.summary}</p>
+                {p.data.outcome && (
+                  <p class="feature-outcome">
+                    <span>Outcome</span>
+                    {p.data.outcome}
+                  </p>
+                )}
+                <dl class="feature-facts">
+                  {p.data.role && (
+                    <div>
+                      <dt>Role</dt>
+                      <dd>{p.data.role}</dd>
+                    </div>
+                  )}
+                  {p.data.tools.length > 0 && (
+                    <div>
+                      <dt>Tools</dt>
+                      <dd>{p.data.tools.slice(0, 4).join(', ')}</dd>
+                    </div>
+                  )}
+                </dl>
+                <a class="btn" href={`/work/${p.id}/`}>
+                  Read the case study
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-lenses]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const items = [...root.querySelectorAll<HTMLLIElement>('li[data-brains]')];
+    const rows = [...root.querySelectorAll<HTMLAnchorElement>('[data-project]')];
+    const features = [...root.querySelectorAll<HTMLElement>('[data-feature]')];
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+    const show = (id: string) => {
+      features.forEach((f) => {
+        if (f.dataset.feature === id) f.setAttribute('data-active', '');
+        else f.removeAttribute('data-active');
+      });
+      rows.forEach((r) => {
+        if (r.dataset.project === id) r.setAttribute('aria-current', 'true');
+        else r.removeAttribute('aria-current');
+      });
+    };
+
+    const select = (tab: HTMLButtonElement) => {
+      const lens = tab.dataset.lens!;
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute('aria-controls')!);
+        if (panel) panel.hidden = !on;
+      });
+      items.forEach((li) => {
+        const on = li.dataset.brains!.split(' ').includes(lens);
+        li.hidden = !on;
+        if (on) {
+          li.classList.remove('in');
+          void li.offsetWidth;
+          li.classList.add('in');
+        }
+      });
+      if (tab.dataset.first) show(tab.dataset.first);
+    };
+
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+          select(next);
+          next.focus();
+        }
+      });
+    });
+
+    rows.forEach((r) => {
+      // Mouse users preview by hovering; keyboard users by tabbing. Taps just open the project.
+      r.addEventListener('pointerenter', () => {
+        if (canHover.matches) show(r.dataset.project!);
+      });
+      r.addEventListener('focus', () => {
+        if (r.matches(':focus-visible')) show(r.dataset.project!);
+      });
+    });
+  });
+</script>
+
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    gap: 1rem;
+    align-items: stretch;
+  }
+
+  /* Lens tile */
+  .lens {
+    border-radius: var(--radius-md);
+    padding: clamp(1.4rem, 3vw, 2rem);
+    background: var(--surface-2);
+    display: grid;
+    gap: 1.25rem;
+    align-content: space-between;
+    min-height: 20rem;
+  }
+  .lens-switch {
+    display: inline-flex;
+    justify-self: start;
+    padding: 0.3rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--kombu) 12%, transparent);
+  }
+  .lens-switch button {
+    border: 0;
+    background: transparent;
+    border-radius: 999px;
+    padding: 0.55rem 1.1rem;
+    cursor: pointer;
+    font-weight: 540;
+    font-size: 0.95rem;
+    color: inherit;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+  .lens-switch button[aria-selected='true'] {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .lens-panel {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 32rem;
+  }
+  .lens-panel:not([hidden]) {
+    animation: rise 0.4s ease;
+  }
+  .lens-q {
+    font-family: var(--serif);
+    font-size: var(--step-3);
+    line-height: 1.1;
+  }
+  .lens-count {
+    font-size: 0.85rem;
+    font-weight: 560;
+  }
+  .lens-foot {
+    font-size: 0.85rem;
+    color: var(--text-soft);
+  }
+
+  /* Project list */
+  .list {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 0.6rem;
+    display: grid;
+    align-content: start;
+    gap: 0.4rem;
+  }
+  .rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.25rem;
+  }
+  .rows li.in {
+    animation: rise 0.35s ease both;
+  }
+  .rows li.in:nth-child(2) { animation-delay: 0.04s; }
+  .rows li.in:nth-child(3) { animation-delay: 0.08s; }
+  .rows li.in:nth-child(4) { animation-delay: 0.12s; }
+  .rows li.in:nth-child(5) { animation-delay: 0.16s; }
+  .row {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr) 2.25rem;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.95rem 0.9rem;
+    border-radius: 14px;
+    text-decoration: none;
+    color: inherit;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+  .row[aria-current='true'] {
+    background: var(--kombu);
+    color: var(--bone);
+  }
+  :global([data-theme='dusk']) .row[aria-current='true'] {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .year {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.9rem;
+    opacity: 0.75;
+  }
+  .title {
+    display: grid;
+    gap: 0.1rem;
+  }
+  .title strong {
+    font-family: var(--serif);
+    font-weight: 450;
+    font-size: var(--step-1);
+    line-height: 1.2;
+  }
+  .cat {
+    font-size: 0.85rem;
+    opacity: 0.75;
+  }
+  .go {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    opacity: 0.5;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .row[aria-current='true'] .go {
+    opacity: 1;
+    transform: rotate(0deg) scale(1.05);
+  }
+  .all {
+    justify-self: start;
+    margin: 0.4rem 0.9rem 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 540;
+    color: var(--text-soft);
+  }
+
+  /* Selected work */
+  .selected {
+    margin-top: clamp(3.5rem, 7vw, 5.5rem);
+  }
+  .selected-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding-bottom: 1rem;
+    margin-bottom: clamp(1.75rem, 4vw, 2.75rem);
+    border-bottom: 1px solid var(--line);
+  }
+  .selected-title {
+    font-size: var(--step-3);
+  }
+  .selected-hint {
+    font-size: 0.9rem;
+    color: var(--text-soft);
+  }
+  @media (hover: none), (pointer: coarse) {
+    .selected-hint {
+      display: none;
+    }
+  }
+  .stage {
+    display: grid;
+  }
+  .feature {
+    grid-area: 1 / 1;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: center;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s;
+  }
+  .feature[data-active] {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.35s ease, transform 0.35s ease, visibility 0s;
+  }
+  .feature-cover {
+    display: block;
+    max-width: 380px;
+  }
+  .feature-body {
+    display: grid;
+    gap: 1.1rem;
+    justify-items: start;
+  }
+  .feature-meta {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    font-size: 0.9rem;
+    color: var(--text-soft);
+  }
+  .feature h4 {
+    font-size: var(--step-3);
+  }
+  .feature h4 a {
+    text-decoration: none;
+  }
+  .feature h4 a:hover {
+    text-decoration: underline;
+  }
+  .feature-summary {
+    font-size: var(--step-1);
+    max-width: 34rem;
+  }
+  .feature-outcome {
+    max-width: 34rem;
+    padding-left: 1rem;
+    border-left: 3px solid var(--moss);
+    color: var(--text-soft);
+  }
+  .feature-outcome span {
+    display: block;
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--text);
+  }
+  .feature-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2.5rem;
+    margin: 0;
+  }
+  .feature-facts dt {
+    font-size: 0.8rem;
+    color: var(--text-soft);
+  }
+  .feature-facts dd {
+    margin: 0;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rows li.in,
+    .lens-panel:not([hidden]) {
+      animation: none;
+    }
+    .feature,
+    .feature[data-active] {
+      transform: none;
+      transition: none;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .intro {
+      grid-template-columns: 1fr;
+    }
+    .lens {
+      min-height: 0;
+    }
+  }
+  @media (max-width: 760px) {
+    .feature {
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+    .feature-cover {
+      max-width: 240px;
+    }
+  }
+</style>

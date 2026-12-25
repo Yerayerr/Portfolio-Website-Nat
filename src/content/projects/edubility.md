@@ -14,6 +14,8 @@ cover: /uploads/projects/edubility/1.png
 coverPosition: 78% center
 link: https://drive.google.com/file/d/1ad1KrpmwsRr87XJD74Yc8hnXMGvBU5jz/view?usp=sharing
 linkLabel: Open project files
+brains:
+  - designer
 featured: false
 draft: false
 ---

@@ -37,6 +37,8 @@ gallery:
     caption: Rent and service-charge relief, special terms and the documents behind them.
   - src: /uploads/projects/villaggio/08-rent-changes.webp
     caption: Openings, closings, rent increases and renewals coming up.
+brains:
+  - analyst
 featured: true
 draft: false
 ---

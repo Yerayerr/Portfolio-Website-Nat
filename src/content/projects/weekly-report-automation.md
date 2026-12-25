@@ -30,6 +30,8 @@ gallery:
     caption: Tasks come straight from Notion. Click one to adjust it for the report.
   - src: /uploads/projects/weekly-report/06-edit-dialog.webp
     caption: Edits change the report only. Notion stays as it is.
+brains:
+  - analyst
 featured: false
 draft: false
 ---
