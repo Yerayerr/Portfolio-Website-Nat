@@ -194,5 +194,32 @@
         "Trello"
       ]
     }
+  ],
+  "moments": [
+    {
+      "src": "/uploads/moments/activist.webp",
+      "alt": "Natasha in a Teach For Indonesia activist vest, taking a selfie",
+      "caption": "On duty as an activist with the Teach For Indonesia Student Community"
+    },
+    {
+      "src": "/uploads/moments/united-in-christ.webp",
+      "alt": "Natasha singing with friends at a youth gathering",
+      "caption": "Celebrating the 4th birthday of United in Christ, a youth Christian community"
+    },
+    {
+      "src": "/uploads/moments/graduation.webp",
+      "alt": "Natasha in her graduation gown holding her diploma, with family and faculty",
+      "caption": "Graduating from BINUS University"
+    },
+    {
+      "src": "/uploads/moments/thesis-defense.webp",
+      "alt": "Natasha and two classmates beside their research poster",
+      "caption": "Thesis defense day. Passed with an A."
+    },
+    {
+      "src": "/uploads/moments/volunteer-teaching.webp",
+      "alt": "Natasha at the front of a classroom beside a whiteboard",
+      "caption": "Volunteering as a teacher at Saint John's Catholic School"
+    }
   ]
 }

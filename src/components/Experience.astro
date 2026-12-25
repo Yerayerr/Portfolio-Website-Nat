@@ -85,6 +85,25 @@ const kinds = ['All', ...new Set(experience.recognition.map((r) => r.kind))];
           ))
         }
       </ul>
+      {
+        experience.moments?.length > 0 && (
+          <div class="moments" data-moments>
+            <h3 class="visually-hidden">Moments along the way</h3>
+            <button type="button" class="stack" data-stack aria-label="Show the next photo">
+              {experience.moments.map((m, i) => (
+                <figure class="snap" data-snap style={`--i:${i}`}>
+                  <img src={m.src} alt={m.alt} width="720" height="900" loading="lazy" decoding="async" />
+                  <figcaption>{m.caption}</figcaption>
+                </figure>
+              ))}
+            </button>
+            <p class="stack-foot">
+              <span data-stack-count aria-live="polite">1 of {experience.moments.length}</span>
+              <span class="stack-hint" aria-hidden="true">Click the photo for the next one</span>
+            </p>
+          </div>
+        )
+      }
     </div>
     <div class="recog" data-recog>
       <div class="recog-head">
@@ -141,6 +160,37 @@ const kinds = ['All', ...new Set(experience.recognition.map((r) => r.kind))];
 </section>
 
 <script>
+  // Photo stack: clicking flicks the top photo off and tucks it in at the back.
+  document.querySelectorAll<HTMLElement>('[data-moments]').forEach((box) => {
+    const stack = box.querySelector<HTMLButtonElement>('[data-stack]')!;
+    const cards = [...box.querySelectorAll<HTMLElement>('[data-snap]')];
+    const count = box.querySelector<HTMLElement>('[data-stack-count]')!;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let order = cards.map((_, i) => i);
+    let busy = false;
+    const layout = () =>
+      order.forEach((c, pos) => {
+        cards[c].style.setProperty('--i', String(pos));
+        cards[c].toggleAttribute('data-top', pos === 0);
+      });
+    layout();
+    stack.addEventListener('click', () => {
+      if (busy) return;
+      const top = cards[order[0]];
+      const next = () => {
+        top.classList.remove('is-leaving');
+        order = [...order.slice(1), order[0]];
+        layout();
+        count.textContent = `${order[0] + 1} of ${cards.length}`;
+        busy = false;
+      };
+      if (reduce.matches) return next();
+      busy = true;
+      top.classList.add('is-leaving');
+      setTimeout(next, 280);
+    });
+  });
+
   document.querySelectorAll<HTMLElement>('[data-recog]').forEach((box) => {
     const btns = box.querySelectorAll<HTMLButtonElement>('button[data-kind]');
     const items = box.querySelectorAll<HTMLElement>('li[data-kind]');
@@ -340,12 +390,111 @@ const kinds = ['All', ...new Set(experience.recognition.map((r) => r.kind))];
     font-size: 0.9rem;
     white-space: nowrap;
   }
+  /* Photo stack under Education. It stays in view while Recognition and Volunteering scroll past. */
+  .moments {
+    position: sticky;
+    top: 6rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
+    display: grid;
+    gap: 1rem;
+    justify-items: center;
+  }
+  .stack {
+    position: relative;
+    display: grid;
+    width: min(100%, 21rem);
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+  }
+  .stack:focus-visible {
+    outline-offset: 12px;
+    border-radius: 6px;
+  }
+  .snap {
+    grid-area: 1 / 1;
+    margin: 0;
+    padding: 0.7rem 0.7rem 0;
+    background: var(--bone);
+    color: var(--kombu-deep);
+    border-radius: 6px;
+    box-shadow: 0 1px 2px rgb(61 71 32 / 0.12), 0 12px 28px -12px rgb(61 71 32 / 0.35);
+    z-index: calc(10 - var(--i));
+    transform: translate(calc(var(--i) * 4px), calc(var(--i) * 5px)) rotate(calc((var(--i) - 0.4) * 2deg));
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s ease;
+  }
+  .snap:nth-child(even) {
+    transform: translate(calc(var(--i) * -4px), calc(var(--i) * 5px)) rotate(calc((var(--i) - 0.4) * -2deg));
+  }
+  .snap[data-top] {
+    transform: rotate(-1.2deg);
+  }
+  .stack:hover .snap[data-top] {
+    transform: rotate(0deg) translateY(-3px);
+  }
+  .snap.is-leaving {
+    transform: translate(70%, -12%) rotate(14deg) !important;
+    opacity: 0;
+    transition: transform 0.28s ease-in, opacity 0.28s ease-in;
+  }
+  .snap img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 3px;
+  }
+  .snap figcaption {
+    min-height: 4.4rem;
+    padding: 0.7rem 0.2rem 0.85rem;
+    font-family: var(--serif);
+    font-size: 1.02rem;
+    line-height: 1.35;
+    visibility: hidden;
+  }
+  .snap[data-top] figcaption {
+    visibility: visible;
+  }
+  .stack-foot {
+    position: relative;
+    z-index: 11;
+    margin-top: 1.75rem;
+    display: flex;
+    gap: 1rem;
+    font-size: 0.85rem;
+    color: var(--text-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (hover: none), (pointer: coarse) {
+    .stack-hint::before {
+      content: 'Tap the photo for the next one';
+    }
+    .stack-hint {
+      font-size: 0;
+    }
+    .stack-hint::before {
+      font-size: 0.85rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .snap,
+    .snap.is-leaving {
+      transition: none;
+    }
+  }
+
   @media (max-width: 860px) {
     .grid,
     .background {
       grid-template-columns: 1fr;
     }
-    .aside {
+    .aside,
+    .moments {
       position: static;
     }
   }

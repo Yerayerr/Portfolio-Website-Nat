@@ -154,6 +154,15 @@ content:
         fields:
           - { name: group, label: Group, type: string }
           - { name: items, label: Items, type: string, list: true }
+      - name: moments
+        label: Photo stack
+        type: object
+        list: true
+        description: Photos beside the experience timeline. Visitors click the top photo to see the next. Portrait (4:5) photos fit best.
+        fields:
+          - { name: src, label: Photo, type: image, required: true }
+          - { name: alt, label: Photo description, type: string, description: Describes the photo for screen readers. }
+          - { name: caption, label: Caption, type: string }
 
   - name: about
     label: About me (fun bits)
