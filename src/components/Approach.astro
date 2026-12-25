@@ -1,0 +1,235 @@
+---
+// "Two ways of looking": the designer/analyst toggle, with the projects each brain led.
+// Switching brains switches the list; hovering a project previews it under Selected work.
+import { getCollection } from 'astro:content';
+import about from '../data/about.json';
+import profile from '../data/profile.json';
+import ProjectIndex from './ProjectIndex.astro';
+import { lensesOf, type Lens } from '../lib/lens';
+
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+const featured = projects.find((p) => p.data.featured) ?? projects[0];
+
+// Up to six projects per brain, newest first.
+const perLens = new Map(
+  about.lenses.map((l) => [l.id, projects.filter((p) => lensesOf(p.data).includes(l.id as Lens)).slice(0, 6)]),
+);
+const shown = projects.filter((p) => [...perLens.values()].some((list) => list.includes(p)));
+// The project Selected work shows when a brain is picked: its featured project, else its newest.
+const defaultFor = (id: string) => {
+  const list = perLens.get(id) ?? [];
+  return (list.find((p) => p.data.featured) ?? list[0])?.id ?? '';
+};
+
+// The analyst brain is on when the page opens.
+const start = Math.max(
+  0,
+  about.lenses.findIndex((l) => l.id === 'analyst'),
+);
+const startId = about.lenses[start]?.id;
+---
+
+<section id="work" class="section approach" aria-labelledby="approach-title">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="approach-title">Two ways of looking</h2>
+      <p>{profile.intro}</p>
+    </div>
+
+    <div class="board" data-approach>
+      <div class="board-text">
+        <div class="lens-switch" role="tablist" aria-label="How I approach a problem">
+          {
+            about.lenses.map((l, i) => (
+              <button
+                type="button"
+                role="tab"
+                id={`lens-${l.id}`}
+                aria-controls={`lens-panel-${l.id}`}
+                aria-selected={i === start ? 'true' : 'false'}
+                tabindex={i === start ? 0 : -1}
+                data-lens-id={l.id}
+                data-default={defaultFor(l.id)}
+              >
+                {l.label}
+              </button>
+            ))
+          }
+        </div>
+        {
+          about.lenses.map((l, i) => (
+            <div class="lens-panel" role="tabpanel" id={`lens-panel-${l.id}`} aria-labelledby={`lens-${l.id}`} hidden={i !== start}>
+              <p class="lens-q">{l.question}</p>
+              <p>{l.body}</p>
+            </div>
+          ))
+        }
+        <p class="lens-foot">
+          I keep both switched on. Toggle to compare, and the projects change with it.
+          <span class="hint hint--hover">Hover a project to preview it under Selected work.</span>
+        </p>
+      </div>
+
+      <div class="board-list">
+        <h3 class="visually-hidden">Projects</h3>
+        <ProjectIndex projects={shown} compact lens={startId} activeId={featured?.id} />
+        {
+          projects.length > shown.length && (
+            <p class="more">
+              <a class="btn btn--ghost" href="/work/">
+                See all {projects.length} projects
+              </a>
+            </p>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-approach]').forEach((box) => {
+    const tabs = [...box.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const rows = [...box.querySelectorAll<HTMLAnchorElement>('a.row[data-id]')];
+
+    // Tell Selected work which project to show, and mark it in the list.
+    let current = rows.find((r) => r.classList.contains('is-active'))?.dataset.id;
+    const show = (id: string | undefined) => {
+      if (!id || id === current) return;
+      current = id;
+      rows.forEach((r) => r.classList.toggle('is-active', r.dataset.id === id));
+      document.dispatchEvent(new CustomEvent('work:show', { detail: { id } }));
+    };
+
+    const select = (tab: HTMLButtonElement) => {
+      if (tab.getAttribute('aria-selected') === 'true') return;
+      const lens = tab.dataset.lensId || '';
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute('aria-controls')!);
+        if (panel) panel.hidden = !on;
+      });
+      let n = 0;
+      rows.forEach((r) => {
+        const on = (r.dataset.lens || '').split(' ').includes(lens);
+        r.hidden = !on;
+        r.classList.remove('row--in');
+        if (on) {
+          void r.offsetWidth;
+          r.style.animationDelay = `${n++ * 60}ms`;
+          r.classList.add('row--in');
+        }
+      });
+      show(tab.dataset.default);
+    };
+
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+          select(next);
+          next.focus();
+        }
+      });
+    });
+
+    // Hover with a mouse, or move keyboard focus, to preview. Taps open the case study as before.
+    // Only real mouse movement counts: scrolling slides rows under a still pointer, and that
+    // shouldn't swap the project you just picked.
+    let last = { x: -1, y: -1 };
+    rows.forEach((r) => {
+      r.addEventListener('pointermove', (e) => {
+        const moved = e.clientX !== last.x || e.clientY !== last.y;
+        last = { x: e.clientX, y: e.clientY };
+        if (e.pointerType === 'mouse' && moved) show(r.dataset.id);
+      });
+      r.addEventListener('focus', () => show(r.dataset.id));
+    });
+    document.addEventListener('pointermove', (e) => (last = { x: e.clientX, y: e.clientY }), { passive: true });
+  });
+</script>
+
+<style>
+  .board {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    align-items: start;
+    background: var(--surface-2);
+    border-radius: var(--radius-md);
+    padding: clamp(1.4rem, 3vw, 2rem);
+  }
+  .board-text {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+    padding-block: 0.25rem;
+    position: sticky;
+    top: 6rem;
+  }
+  .lens-switch {
+    display: inline-flex;
+    justify-self: start;
+    padding: 0.3rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--kombu) 12%, transparent);
+  }
+  .lens-switch button {
+    border: 0;
+    background: transparent;
+    border-radius: 999px;
+    padding: 0.55rem 1.1rem;
+    cursor: pointer;
+    font-weight: 540;
+    font-size: 0.95rem;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+  .lens-switch button[aria-selected='true'] {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .lens-panel {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 32rem;
+  }
+  .lens-q {
+    font-family: var(--serif);
+    font-size: var(--step-3);
+    line-height: 1.1;
+  }
+  .lens-foot {
+    font-size: 0.85rem;
+    color: var(--text-soft);
+    display: grid;
+    gap: 0.35rem;
+  }
+  .hint--hover {
+    display: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .hint--hover {
+      display: inline;
+    }
+  }
+  .board-list {
+    min-width: 0;
+  }
+  .more {
+    margin-top: 1.25rem;
+  }
+
+  @media (max-width: 900px) {
+    .board {
+      grid-template-columns: 1fr;
+    }
+    .board-text {
+      position: static;
+    }
+  }
+</style>

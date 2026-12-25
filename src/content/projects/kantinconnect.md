@@ -3,6 +3,9 @@ title: KantinConnect
 summary: One system for a campus canteen, connecting the students who order, the tenants who cook, and the admins who run it.
 date: 2025-01-01
 category: Systems analysis
+lens:
+  - analyst
+  - designer
 role: Business analysis and UX design
 tools:
   - Requirements analysis

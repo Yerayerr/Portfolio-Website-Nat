@@ -1,87 +1,120 @@
 ---
+// Selected work: one project at a time. It follows the project hovered in "Two ways of looking"
+// (and the brain picked there). Without a mouse it stays on the featured project.
 import { getCollection } from 'astro:content';
 import CoverArt from './CoverArt.astro';
-import ProjectIndex from './ProjectIndex.astro';
 
 const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
 );
 const featured = projects.find((p) => p.data.featured) ?? projects[0];
-const shown = projects.slice(0, 6);
 const fmt = (d: Date) => String(d.getFullYear());
 ---
 
-<section id="work" class="section" aria-labelledby="work-title">
+<section id="selected" class="section" aria-labelledby="work-title">
   <div class="container">
     <div class="section-head">
       <h2 id="work-title">Selected work</h2>
       <p>Analysis, systems, and research work. Each one starts with a question someone actually asked.</p>
     </div>
 
-    {
-      featured && (
-        <article class="feature">
-          <a class="feature-cover" href={`/work/${featured.id}/`} tabindex="-1" aria-hidden="true">
-            <CoverArt seed={featured.data.title} src={featured.data.cover} position={featured.data.coverPosition} alt="" />
-          </a>
-          <div class="feature-body">
-            <p class="feature-meta">
-              <span class="tag">{featured.data.category}</span>
-              <span>{fmt(featured.data.date)}</span>
-            </p>
-            <h3>
-              <a href={`/work/${featured.id}/`}>{featured.data.title}</a>
-            </h3>
-            <p class="feature-summary">{featured.data.summary}</p>
-            {featured.data.outcome && (
-              <p class="feature-outcome">
-                <span>Outcome</span>
-                {featured.data.outcome}
-              </p>
-            )}
-            <dl class="feature-facts">
-              {featured.data.role && (
-                <div>
-                  <dt>Role</dt>
-                  <dd>{featured.data.role}</dd>
-                </div>
-              )}
-              {featured.data.tools.length > 0 && (
-                <div>
-                  <dt>Tools</dt>
-                  <dd>{featured.data.tools.join(', ')}</dd>
-                </div>
-              )}
-            </dl>
-            <a class="btn" href={`/work/${featured.id}/`}>
-              Read the case study
+    <div class="features" data-features>
+      {
+        projects.map((p) => (
+          <article class:list={['feature', { 'is-active': p.id === featured?.id }]} data-feature={p.id} aria-hidden={p.id === featured?.id ? undefined : 'true'}>
+            <a class="feature-cover" href={`/work/${p.id}/`} tabindex="-1" aria-hidden="true">
+              <CoverArt seed={p.data.title} src={p.data.cover} position={p.data.coverPosition} alt="" />
             </a>
-          </div>
-        </article>
-      )
-    }
-
-    <h3 class="index-title">All projects</h3>
-    <ProjectIndex projects={shown} />
-    {
-      projects.length > shown.length && (
-        <p class="more">
-          <a class="btn btn--ghost" href="/work/">
-            See all {projects.length} projects
-          </a>
-        </p>
-      )
-    }
+            <div class="feature-body">
+              <p class="feature-meta">
+                <span class="tag">{p.data.category}</span>
+                <span>{fmt(p.data.date)}</span>
+              </p>
+              <h3>
+                <a href={`/work/${p.id}/`}>{p.data.title}</a>
+              </h3>
+              <p class="feature-summary">{p.data.summary}</p>
+              {p.data.outcome && (
+                <p class="feature-outcome">
+                  <span>Outcome</span>
+                  {p.data.outcome}
+                </p>
+              )}
+              <dl class="feature-facts">
+                {p.data.role && (
+                  <div>
+                    <dt>Role</dt>
+                    <dd>{p.data.role}</dd>
+                  </div>
+                )}
+                {p.data.tools.length > 0 && (
+                  <div>
+                    <dt>Tools</dt>
+                    <dd>{p.data.tools.join(', ')}</dd>
+                  </div>
+                )}
+              </dl>
+              <a class="btn" href={`/work/${p.id}/`}>
+                Read the case study
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
   </div>
 </section>
 
+<script>
+  const wrap = document.querySelector<HTMLElement>('[data-features]');
+  if (wrap) {
+    const features = [...wrap.querySelectorAll<HTMLElement>('[data-feature]')];
+    // Hidden projects can't be tabbed to.
+    const sync = () =>
+      features.forEach((f) => {
+        const on = f.classList.contains('is-active');
+        f.toggleAttribute('inert', !on);
+        if (on) f.removeAttribute('aria-hidden');
+        else f.setAttribute('aria-hidden', 'true');
+      });
+    sync();
+    document.addEventListener('work:show', (e) => {
+      const id = (e as CustomEvent<{ id: string }>).detail?.id;
+      const next = features.find((f) => f.dataset.feature === id);
+      if (!next || next.classList.contains('is-active')) return;
+      features.forEach((f) => f.classList.toggle('is-active', f === next));
+      sync();
+    });
+  }
+</script>
+
 <style>
+  /* Phones and tablets: only the active project takes up space. */
+  .feature:not(.is-active) {
+    display: none;
+  }
+  /* With a mouse, every project sits in the same spot and cross-fades,
+     so the page below doesn't jump while you hover down the list. */
+  @media (hover: hover) and (pointer: fine) and (min-width: 761px) {
+    .features {
+      display: grid;
+    }
+    .feature {
+      grid-area: 1 / 1;
+      transition: opacity 0.35s ease, visibility 0.35s ease, transform 0.35s ease;
+    }
+    .feature:not(.is-active) {
+      display: grid;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(6px);
+    }
+  }
   .feature {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: clamp(2rem, 6vw, 5rem);
     align-items: center;
-    margin-bottom: clamp(4rem, 8vw, 6rem);
   }
   .feature-cover {
     display: block;
@@ -136,13 +169,6 @@ const fmt = (d: Date) => String(d.getFullYear());
   }
   .feature-facts dd {
     margin: 0;
-  }
-  .index-title {
-    font-size: var(--step-2);
-    margin-bottom: 1rem;
-  }
-  .more {
-    margin-top: 2rem;
   }
   @media (max-width: 760px) {
     .feature {

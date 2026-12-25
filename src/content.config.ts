@@ -13,6 +13,8 @@ const projects = defineCollection({
     summary: z.string(),
     date: z.coerce.date(),
     category: z.enum(['Data analysis', 'Automation', 'Research', 'Dashboard', 'Systems analysis', 'Business plan', 'UI/UX']),
+    // Which brain toggle on the homepage shows this project. Leave empty to decide from the category.
+    lens: z.array(z.enum(['analyst', 'designer'])).optional(),
     role: z.string().optional(),
     tools: z.array(z.string()).default([]),
     outcome: z.string().optional(),

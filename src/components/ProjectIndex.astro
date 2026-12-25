@@ -1,15 +1,22 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { lensesOf } from '../lib/lens';
 
 interface Props {
   projects: CollectionEntry<'projects'>[];
   filterable?: boolean;
+  /** Compact rows (no header or tools column), used inside the brain toggle card. */
+  compact?: boolean;
+  /** Only show rows for this brain toggle at first; the toggle script filters after that. */
+  lens?: string;
+  /** The project currently previewed under Selected work. */
+  activeId?: string;
 }
-const { projects, filterable = false } = Astro.props;
+const { projects, filterable = false, compact = false, lens, activeId } = Astro.props;
 const categories = [...new Set(projects.map((p) => p.data.category))];
 ---
 
-<div class="index" data-index>
+<div class:list={['index', { 'index--compact': compact }]} data-index>
   {
     filterable && categories.length > 1 && (
       <div class="filters" role="group" aria-label="Filter projects by type">
@@ -35,7 +42,15 @@ const categories = [...new Set(projects.map((p) => p.data.category))];
     </div>
     {
       projects.map((p) => (
-        <a class="row" role="row" href={`/work/${p.id}/`} data-category={p.data.category}>
+        <a
+          class:list={['row', { 'is-active': p.id === activeId }]}
+          role="row"
+          href={`/work/${p.id}/`}
+          data-category={p.data.category}
+          data-id={p.id}
+          data-lens={lensesOf(p.data).join(' ')}
+          hidden={lens ? !lensesOf(p.data).includes(lens as 'analyst' | 'designer') : undefined}
+        >
           <span role="cell" class="year">{p.data.date.getFullYear()}</span>
           <span role="cell" class="title">
             <strong>{p.data.title}</strong>
@@ -170,6 +185,50 @@ const categories = [...new Set(projects.map((p) => p.data.category))];
   .row--empty .title strong {
     font-style: italic;
   }
+
+  /* Compact rows inside the brain toggle card */
+  .index--compact .table {
+    border-top: 0;
+  }
+  .index--compact .row {
+    grid-template-columns: 3.25rem minmax(0, 1fr) auto 2.25rem;
+    padding: 0.95rem 0.85rem;
+  }
+  .index--compact .row--head,
+  .index--compact .tools {
+    display: none;
+  }
+  .index--compact .row--empty {
+    border-bottom: 0;
+  }
+  .index--compact a.row.is-active:not(:hover) {
+    background: color-mix(in srgb, var(--kombu) 9%, transparent);
+    border-radius: 14px;
+  }
+  .index--compact a.row.is-active .go {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: transparent;
+  }
+  .index--compact a.row.is-active:hover .go,
+  .index--compact a.row.is-active:focus-visible .go {
+    background: var(--bone);
+    color: var(--kombu-deep);
+  }
+  :global([data-theme='dusk']) .index--compact a.row:hover,
+  :global([data-theme='dusk']) .index--compact a.row:focus-visible {
+    background: color-mix(in srgb, var(--bone) 10%, transparent);
+  }
+  .row.row--in {
+    animation: row-in 0.4s ease both;
+  }
+  @keyframes row-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
   @media (max-width: 760px) {
     .row {
       grid-template-columns: 3.5rem minmax(0, 1fr) 2.25rem;
@@ -181,6 +240,17 @@ const categories = [...new Set(projects.map((p) => p.data.category))];
     }
     .row--empty {
       grid-template-columns: 3.5rem minmax(0, 1fr);
+    }
+    /* Phones: drop the year column so titles get the room. */
+    .index--compact .row {
+      grid-template-columns: minmax(0, 1fr) 2.25rem;
+      padding-inline: 0.75rem;
+    }
+    .index--compact .year {
+      display: none;
+    }
+    .index--compact .row--empty {
+      grid-template-columns: 1fr;
     }
   }
 </style>

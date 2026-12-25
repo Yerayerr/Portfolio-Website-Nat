@@ -3,6 +3,8 @@ title: Edubility
 summary: An inclusive education platform that helps students with disabilities in Indonesia find schools, learning materials, and support that fit their needs.
 date: 2024-03-01
 category: Business plan
+lens:
+  - designer
 role: Research, product strategy, and UX design
 tools:
   - User research

@@ -33,6 +33,13 @@ content:
         required: true
         options:
           values: [Data analysis, Automation, Research, Dashboard, Systems analysis, Business plan, UI/UX]
+      - name: lens
+        label: Brain toggle
+        type: select
+        description: "Which homepage toggle shows this project. Pick both if it fits both. Empty: decided from the type of work."
+        options:
+          values: [analyst, designer]
+          multiple: true
       - { name: role, label: My role, type: string }
       - { name: tools, label: Tools, type: string, list: true }
       - name: outcome
@@ -163,6 +170,10 @@ content:
           - { name: label, label: Button label, type: string }
           - { name: question, label: Question, type: string }
           - { name: body, label: Text, type: text }
+      - { name: bio, label: About me paragraphs, type: text, list: true }
+      - { name: portrait, label: Portrait, type: image }
+      - { name: portraitAlt, label: Portrait description (for screen readers), type: string }
+      - { name: bridge, label: Line leading into How I work, type: string }
       - { name: facts, label: Fun facts, type: string, list: true }
       - name: song
         label: Currently on repeat

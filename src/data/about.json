@@ -13,6 +13,13 @@
       "body": "Then I check the numbers against reality: past projections against actuals, assumptions written down, and every chart able to answer one question."
     }
   ],
+  "bio": [
+    "I was raised in a family of teachers. It gave me the curiosity to keep learning, and the creativity to make learning fun. I bring the same habits to every detail of my work.",
+    "My mother, who holds a master's in psychology, taught me to empathize with and care for people and nature alike. One day, I want the things I make to leave the environment and the communities around me better off."
+  ],
+  "portrait": "/uploads/about/portrait.webp",
+  "portraitAlt": "Natasha at a café table, resting her hand by her hair, beside a small vase of winter berries.",
+  "bridge": "The same curiosity and care shape how I work with data.",
   "facts": [
     "I studied biology in high school before trading cells for spreadsheets.",
     "My first real dataset was a CRM full of prospective university students. I cleaned it by hand.",

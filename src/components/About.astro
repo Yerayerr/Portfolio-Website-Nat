@@ -8,34 +8,17 @@ const trackId = about.song.link?.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?t
 
 <section id="about" class="section about" aria-labelledby="about-title">
   <div class="container">
-    <div class="section-head">
-      <h2 id="about-title">Two ways of looking</h2>
-      <p>{profile.intro}</p>
+    <div class="intro">
+      <figure class="portrait">
+        <img src={about.portrait} alt={about.portraitAlt} width="575" height="719" loading="lazy" decoding="async" />
+      </figure>
+      <div class="intro-text">
+        <h2 id="about-title">About me</h2>
+        {about.bio.map((p, i) => <p class:list={{ lead: i === 0 }}>{p}</p>)}
+      </div>
     </div>
 
     <div class="tiles">
-      <!-- Lens toggle -->
-      <div class="tile tile--lens" data-lens>
-        <div class="lens-switch" role="tablist" aria-label="How I approach a problem">
-          {
-            about.lenses.map((l, i) => (
-              <button type="button" role="tab" id={`lens-${l.id}`} aria-controls={`lens-panel-${l.id}`} aria-selected={i === 1 ? 'true' : 'false'} tabindex={i === 1 ? 0 : -1}>
-                {l.label}
-              </button>
-            ))
-          }
-        </div>
-        {
-          about.lenses.map((l, i) => (
-            <div class="lens-panel" role="tabpanel" id={`lens-panel-${l.id}`} aria-labelledby={`lens-${l.id}`} hidden={i !== 1}>
-              <p class="lens-q">{l.question}</p>
-              <p>{l.body}</p>
-            </div>
-          ))
-        }
-        <p class="lens-foot">I keep both switched on. Toggle to compare.</p>
-      </div>
-
       <!-- Fact deck -->
       <div class="tile tile--facts" data-facts>
         <h3>Things you wouldn't guess</h3>
@@ -97,33 +80,14 @@ const trackId = about.song.link?.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?t
       </div>
     </div>
   </div>
+
+  <div class="bridge">
+    <p>{about.bridge}</p>
+    <span class="bridge-line" aria-hidden="true"></span>
+  </div>
 </section>
 
 <script>
-  // Lens tabs
-  document.querySelectorAll<HTMLElement>('[data-lens]').forEach((box) => {
-    const tabs = [...box.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-    const select = (tab: HTMLButtonElement) => {
-      tabs.forEach((t) => {
-        const on = t === tab;
-        t.setAttribute('aria-selected', String(on));
-        t.tabIndex = on ? 0 : -1;
-        const panel = document.getElementById(t.getAttribute('aria-controls')!);
-        if (panel) panel.hidden = !on;
-      });
-    };
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => select(t));
-      t.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-          const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
-          select(next);
-          next.focus();
-        }
-      });
-    });
-  });
-
   // Fact deck
   document.querySelectorAll<HTMLElement>('[data-facts]').forEach((box) => {
     const facts: string[] = JSON.parse(box.querySelector('[data-facts-json]')!.textContent || '[]');
@@ -236,52 +200,54 @@ const trackId = about.song.link?.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?t
     font-size: var(--step-2);
   }
 
-  /* Lens */
-  .tile--lens {
-    grid-column: span 7;
-    background: var(--surface-2);
-    min-height: 20rem;
-    align-content: space-between;
+  /* Intro: portrait and story */
+  .about {
+    padding-bottom: 0;
   }
-  .lens-switch {
-    display: inline-flex;
-    justify-self: start;
-    padding: 0.3rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--kombu) 12%, transparent);
-  }
-  .lens-switch button {
-    border: 0;
-    background: transparent;
-    border-radius: 999px;
-    padding: 0.55rem 1.1rem;
-    cursor: pointer;
-    font-weight: 540;
-    font-size: 0.95rem;
-    transition: background-color 0.25s ease, color 0.25s ease;
-  }
-  .lens-switch button[aria-selected='true'] {
-    background: var(--accent);
-    color: var(--on-accent);
-  }
-  .lens-panel {
+  .intro {
     display: grid;
-    gap: 0.75rem;
-    max-width: 32rem;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: center;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
   }
-  .lens-q {
-    font-family: var(--serif);
-    font-size: var(--step-3);
-    line-height: 1.1;
+  .portrait {
+    margin: 0;
+    max-width: 400px;
+    aspect-ratio: 4 / 5;
+    border-radius: 999px 999px var(--radius-md) var(--radius-md);
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--tan), var(--sage-mid));
   }
-  .lens-foot {
-    font-size: 0.85rem;
+  .portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% 30%;
+  }
+  .intro-text {
+    display: grid;
+    gap: 1.1rem;
+    max-width: 36rem;
+  }
+  .intro-text h2 {
+    font-size: var(--step-4);
+    margin-bottom: 0.25rem;
+  }
+  .intro-text p {
     color: var(--text-soft);
+    font-size: var(--step-1);
+  }
+  .intro-text .lead {
+    font-family: var(--serif);
+    font-size: var(--step-2);
+    line-height: 1.3;
+    color: var(--text);
   }
 
   /* Facts */
   .tile--facts {
-    grid-column: span 5;
+    grid-column: span 4;
     background: var(--tan);
     color: var(--kombu-deep);
     border-radius: 999px 999px var(--radius-md) var(--radius-md);
@@ -326,7 +292,7 @@ const trackId = about.song.link?.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?t
 
   /* Song (after the grass-and-glass reference) */
   .tile--song {
-    grid-column: span 5;
+    grid-column: span 4;
     color: var(--bone);
     background:
       radial-gradient(120% 80% at 10% 0%, rgb(171 186 126 / 0.8), transparent 60%),
@@ -488,14 +454,14 @@ const trackId = about.song.link?.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?t
 
   /* Now */
   .tile--now {
-    grid-column: span 7;
+    grid-column: span 4;
     border: 1px solid var(--line);
   }
   .tile--now dl {
     margin: 0;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem 2rem;
+    grid-template-columns: 1fr;
+    gap: 1.1rem 2rem;
   }
   .tile--now dt {
     font-size: 0.82rem;
@@ -508,17 +474,53 @@ const trackId = about.song.link?.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?t
     line-height: 1.3;
   }
 
-  @media (max-width: 900px) {
-    .tile--lens,
+  /* Bridge: a line that runs down into the How I work arch */
+  .bridge {
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+    padding: clamp(3.5rem, 7vw, 5.5rem) var(--gutter) 0;
+    text-align: center;
+  }
+  .bridge p {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: var(--step-2);
+    line-height: 1.25;
+    max-width: 30rem;
+  }
+  .bridge-line {
+    position: relative;
+    z-index: 1;
+    width: 1px;
+    height: calc(clamp(3rem, 6vw, 4.5rem) + clamp(4.5rem, 9vw, 7rem) - 1.25rem);
+    margin-bottom: calc(-1 * (clamp(4.5rem, 9vw, 7rem) - 1.25rem));
+    background: linear-gradient(var(--moss), var(--kombu));
+  }
+
+  @media (max-width: 1000px) and (min-width: 761px) {
+    .tile--facts,
+    .tile--song {
+      grid-column: span 6;
+    }
+    .tile--now {
+      grid-column: span 12;
+    }
+    .tile--now dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 760px) {
+    .intro {
+      grid-template-columns: 1fr;
+    }
+    .portrait {
+      max-width: 280px;
+    }
     .tile--facts,
     .tile--song,
     .tile--now {
       grid-column: span 12;
-    }
-  }
-  @media (max-width: 520px) {
-    .tile--now dl {
-      grid-template-columns: 1fr;
     }
   }
 </style>

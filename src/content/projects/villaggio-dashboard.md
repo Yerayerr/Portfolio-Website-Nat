@@ -3,6 +3,8 @@ title: Villaggio leasing dashboard
 summary: One place for the leasing team at Summarecon Villaggio Outlets to see occupancy, rent, tenant sales and every lease that needs attention, built from the data we already kept in spreadsheets.
 date: 2026-12-01
 category: Dashboard
+lens:
+  - analyst
 role: Analyst, designer and sole builder
 tools:
   - Next.js

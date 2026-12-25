@@ -3,6 +3,8 @@ title: EcoAgent
 summary: A marketplace and business plan that makes recycling easier for households and supplies recyclable materials to small green businesses.
 date: 2024-06-01
 category: Business plan
+lens:
+  - designer
 role: Research, business strategy, and UX design
 tools:
   - Surveys

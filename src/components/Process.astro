@@ -1,11 +1,27 @@
 ---
 // The analysis process, shown as a sequence. Edit the steps here.
 const stages = [
-  { name: 'Ask', text: 'Pin down the decision the numbers need to support.' },
-  { name: 'Gather and clean', text: 'Find the sources, then make them agree with each other.' },
-  { name: 'Analyze', text: 'Compare, project, and check the result against what actually happened.' },
-  { name: 'Show', text: 'One chart, one question. Designed for the person reading it.' },
-  { name: 'Recommend', text: 'Say what to do next, and how confident we are.' },
+  {
+    name: 'Ask',
+    text: 'I start by asking the right questions: the details each stakeholder actually needs to see.',
+    quote: 'Which data would best help ____ make a decision on ____?',
+  },
+  {
+    name: 'Gather and clean',
+    text: 'I collect data from stakeholders and departments, or gather it myself in the field, like competitor data. Then I load and transform it into a form the system can understand.',
+  },
+  {
+    name: 'Analyze',
+    text: 'I visualize the clean data and dig into it for patterns, correlations, and variance. Then I keep asking why and how, pairing the numbers with the qualitative context behind them.',
+  },
+  {
+    name: 'Show',
+    text: 'Different stakeholders get different dashboards. I tailor each presentation to what that audience needs, so they can decide faster.',
+  },
+  {
+    name: 'Recommend',
+    text: 'I close with actionable next steps, and how confident we are in each opportunity in front of us.',
+  },
 ];
 ---
 
@@ -14,12 +30,17 @@ const stages = [
     <path d="M16 0 C17 11 21 15 32 16 C21 17 17 21 16 32 C15 21 11 17 0 16 C11 15 15 11 16 0 Z" />
   </svg>
   <h2 id="process-title">How I work</h2>
+  <p class="stages-intro">Five steps, from the first question to the last recommendation.</p>
   <ol>
     {
       stages.map((s) => (
         <li>
-          <strong>{s.name}</strong>
-          <span>{s.text}</span>
+          <span class="num" aria-hidden="true" />
+          <div class="step">
+            <strong>{s.name}</strong>
+            <p>{s.text}</p>
+            {s.quote && <q>{s.quote}</q>}
+          </div>
         </li>
       ))
     }
@@ -45,30 +66,100 @@ const stages = [
   .stages h2 {
     font-size: var(--step-4);
   }
+  .stages-intro {
+    margin: 0.75rem auto 0;
+    color: var(--text-soft);
+    font-size: var(--step-1);
+    max-width: 30rem;
+  }
   .stages ol {
     list-style: none;
     padding: 0;
-    margin: 2.5rem auto 0;
-    max-width: 30rem;
+    margin: clamp(2.5rem, 5vw, 3.5rem) auto 0;
+    max-width: 42rem;
     display: grid;
-    gap: 1.1rem;
     counter-reset: stage;
+    text-align: left;
   }
   .stages li {
+    position: relative;
     display: grid;
-    gap: 0.15rem;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    gap: 1.25rem;
+    padding-bottom: 2rem;
     counter-increment: stage;
+  }
+  .stages li:last-child {
+    padding-bottom: 0;
+  }
+  /* The thread joining the steps */
+  .stages li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: calc(1.375rem - 0.5px);
+    top: 2.75rem;
+    bottom: 0;
+    width: 1px;
+    background: color-mix(in srgb, var(--kombu) 35%, transparent);
+  }
+  .num {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--bone);
+    color: var(--kombu-deep);
+    font-family: var(--serif);
+    font-size: 1.2rem;
+  }
+  .num::before {
+    content: counter(stage);
+  }
+  .step {
+    display: grid;
+    gap: 0.35rem;
+    padding-top: 0.3rem;
   }
   .stages strong {
     font-family: var(--serif);
     font-weight: 450;
     font-size: var(--step-2);
+    line-height: 1.2;
   }
-  .stages strong::before {
-    content: counter(stage) '. ';
-    color: var(--accent);
-  }
-  .stages span {
+  .step p {
     color: var(--text-soft);
+  }
+  .step q {
+    justify-self: start;
+    margin-top: 0.4rem;
+    padding: 0.55rem 0.95rem;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--bone) 55%, transparent);
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: var(--step-1);
+    line-height: 1.35;
+  }
+  :global([data-theme='dusk']) .num {
+    background: var(--tan);
+  }
+  :global([data-theme='dusk']) .step q {
+    background: color-mix(in srgb, var(--bone) 8%, transparent);
+  }
+  @media (max-width: 520px) {
+    .stages li {
+      grid-template-columns: 2.25rem minmax(0, 1fr);
+      gap: 0.9rem;
+    }
+    .num {
+      width: 2.25rem;
+      height: 2.25rem;
+      font-size: 1rem;
+    }
+    .stages li:not(:last-child)::before {
+      left: calc(1.125rem - 0.5px);
+      top: 2.25rem;
+    }
   }
 </style>

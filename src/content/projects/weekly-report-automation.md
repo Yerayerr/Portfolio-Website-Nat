@@ -3,6 +3,8 @@ title: Weekly report automation
 summary: A small web app that turns my Notion task tracker into the weekly report deck, with dates, sections and status filled in automatically.
 date: 2026-10-01
 category: Automation
+lens:
+  - analyst
 role: Analyst, sole builder
 tools:
   - Notion API
