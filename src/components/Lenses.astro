@@ -99,17 +99,15 @@ const fmt = (d: Date) => String(d.getFullYear());
         {
           projects.map((p) => (
             <article class="feature" data-feature={p.id} data-active={p.id === start.first ? '' : undefined} aria-labelledby={`feature-${p.id}`}>
-              <a class="feature-cover" href={`/work/${p.id}/`} tabindex="-1" aria-hidden="true">
+              <div class="feature-cover" aria-hidden="true">
                 <CoverArt seed={p.data.title} src={p.data.cover} position={p.data.coverPosition} alt="" />
-              </a>
+              </div>
               <div class="feature-body">
                 <p class="feature-meta">
                   <span class="tag">{p.data.category}</span>
                   <span>{fmt(p.data.date)}</span>
                 </p>
-                <h4 id={`feature-${p.id}`}>
-                  <a href={`/work/${p.id}/`}>{p.data.title}</a>
-                </h4>
+                <h4 id={`feature-${p.id}`}>{p.data.title}</h4>
                 <p class="feature-summary">{p.data.summary}</p>
                 {p.data.outcome && (
                   <p class="feature-outcome">
@@ -131,7 +129,7 @@ const fmt = (d: Date) => String(d.getFullYear());
                     </div>
                   )}
                 </dl>
-                <a class="btn" href={`/work/${p.id}/`}>
+                <a class="btn" href={`/work/${p.id}/`} aria-describedby={`feature-${p.id}`}>
                   Read the case study
                 </a>
               </div>
@@ -415,12 +413,6 @@ const fmt = (d: Date) => String(d.getFullYear());
   }
   .feature h4 {
     font-size: var(--step-3);
-  }
-  .feature h4 a {
-    text-decoration: none;
-  }
-  .feature h4 a:hover {
-    text-decoration: underline;
   }
   .feature-summary {
     font-size: var(--step-1);
