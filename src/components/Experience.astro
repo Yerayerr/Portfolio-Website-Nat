@@ -138,9 +138,7 @@ const kinds = ['All', ...new Set(experience.recognition.map((r) => r.kind))];
                   <time datetime={v.start}>{fmt(v.start)}</time> to {v.end ? <time datetime={v.end}>{fmt(v.end)}</time> : 'Present'}
                 </p>
                 <p class="volunteer-title">{v.title}</p>
-                <p class="org">
-                  {v.org}, {v.place}
-                </p>
+                <p class="org">{v.place ? `${v.org}, ${v.place}` : v.org}</p>
                 <p class="role-summary">{v.summary}</p>
                 <details>
                   <summary>What I did</summary>

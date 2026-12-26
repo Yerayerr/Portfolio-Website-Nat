@@ -80,6 +80,39 @@
       ],
       "short": "Education Counselor",
       "dataLean": 0.44
+    },
+    {
+      "title": "Social Media Analytics Teacher",
+      "org": "Saint John's Catholic School",
+      "start": "2024-02",
+      "end": "2024-10",
+      "place": "",
+      "kind": "Teaching",
+      "volunteer": true,
+      "summary": "Volunteered as a teacher, running a social media analytics program for high school students.",
+      "points": [
+        "Taught an 8-month social media analytics program to high school students.",
+        "Grew weekly attendance from 20+ students in the first 4 months to 35+ in the following 4."
+      ],
+      "short": "Volunteer teacher",
+      "dataLean": 0.4
+    },
+    {
+      "title": "Activist",
+      "org": "Teach For Indonesia (TFI) Student Community",
+      "start": "2024-07",
+      "end": "2024-12",
+      "place": "",
+      "kind": "Community",
+      "volunteer": true,
+      "summary": "Volunteered with the student community of Teach For Indonesia on health, environment, and fundraising programs.",
+      "points": [
+        "Supported a blood donation drive on the BINUS campus, with 50+ participants donating blood.",
+        "Raised awareness about recycling waste through the community's Recyclub program.",
+        "Designed social media fundraising campaigns with the design team, launching all 6 planned campaigns."
+      ],
+      "short": "TFI activist",
+      "dataLean": 0.2
     }
   ],
   "education": [
